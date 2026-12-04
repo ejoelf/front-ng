@@ -12,7 +12,12 @@ import {
 } from "../../utils/labels";
 
 import api from "../../services/http";
-import { combineDateAndTime } from "../../utils/time";
+import {
+  businessDateTime,
+  businessTodayISO,
+  businessNowMinutes,
+  businessHHMM,
+} from "../../utils/time";
 import { formatDateDMY } from "../../utils/format";
 import { toast } from "../../utils/toast";
 
@@ -22,9 +27,9 @@ function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
+// Fechas y horas de la agenda en la zona del negocio (no la del navegador).
 function todayLocalISO() {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  return businessTodayISO();
 }
 
 function minutesBetween(a, b) {
@@ -33,10 +38,7 @@ function minutesBetween(a, b) {
 
 function timeHHMMLocal(iso) {
   if (!iso) return "—";
-  const d = new Date(iso);
-  const hh = pad2(d.getHours());
-  const mm = pad2(d.getMinutes());
-  return `${hh}:${mm}`;
+  return businessHHMM(iso);
 }
 
 function hmToMin(hm) {
@@ -129,9 +131,52 @@ function isHalfHourHM(hm) {
 
 function isHalfHourISO(iso) {
   if (!iso) return false;
-  const d = new Date(iso);
-  const m = d.getMinutes();
-  return m === 0 || m === 30;
+  return isHalfHourHM(businessHHMM(iso));
+}
+
+/* ===================== RANGO VISIBLE DE LA AGENDA ===================== */
+
+// Une rangos {start,end} "HH:mm" que se superponen o se tocan.
+function mergeRanges(ranges) {
+  const list = (ranges || [])
+    .map((r) => ({ s: hmToMin(r.start), e: hmToMin(r.end) }))
+    .filter((r) => r.e > r.s)
+    .sort((a, b) => a.s - b.s);
+
+  const out = [];
+  for (const cur of list) {
+    const last = out[out.length - 1];
+    if (last && cur.s <= last.e) last.e = Math.max(last.e, cur.e);
+    else out.push({ ...cur });
+  }
+  return out.map((r) => ({ start: minToHM(r.s), end: minToHM(r.e) }));
+}
+
+// Hora de inicio/fin de un turno en la zona del negocio (el backend ya la envía).
+function apptStartHM(a) {
+  return a.start || timeHHMMLocal(a.startAt);
+}
+
+function apptEndHM(a) {
+  const end = a.end || timeHHMMLocal(a.endAt);
+  // Un turno que termina pasada la medianoche se dibuja hasta el fin del día.
+  return hmToMin(end) <= hmToMin(apptStartHM(a)) ? "24:00" : end;
+}
+
+// Rango de un turno alineado a la grilla de 30 min, para incluirlo en la vista.
+function apptRange(a) {
+  const s = Math.floor(hmToMin(apptStartHM(a)) / APPOINTMENT_STEP_MIN) * APPOINTMENT_STEP_MIN;
+  const e = Math.ceil(hmToMin(apptEndHM(a)) / APPOINTMENT_STEP_MIN) * APPOINTMENT_STEP_MIN;
+  return { start: minToHM(s), end: minToHM(Math.max(e, s + APPOINTMENT_STEP_MIN)) };
+}
+
+function sectionTitle(start, end) {
+  const s = hmToMin(start);
+  const e = hmToMin(end);
+  if (s < 12 * 60 && e > 16 * 60) return "Jornada";
+  if (s < 12 * 60) return "Mañana";
+  if (s < 16 * 60) return "Siesta";
+  return "Tarde";
 }
 
 /* ===================== UI SETTINGS ===================== */
@@ -254,6 +299,10 @@ export default function Calendar() {
   const [appts, setAppts] = useState([]);
   const [incomeByApptId, setIncomeByApptId] = useState(new Map());
 
+  // Horario efectivo de la fecha según el backend (excepción por fecha o
+  // semanal). null = no disponible (backend anterior): se usa el semanal.
+  const [daySchedule, setDaySchedule] = useState(null);
+
   useEffect(() => {
     if (!highlightId) return;
     if (!appts.length) return;
@@ -361,6 +410,29 @@ export default function Calendar() {
   useEffect(() => {
     let alive = true;
 
+    async function loadDaySchedule() {
+      if (!date) return;
+      try {
+        const { data } = await api.get("/appointments/day-schedule", {
+          params: { dateStr: date },
+        });
+        if (alive) setDaySchedule(data?.schedule || null);
+      } catch {
+        // Compatibilidad: si el backend todavía no expone el endpoint, la
+        // agenda sigue con el horario semanal y los turnos del día.
+        if (alive) setDaySchedule(null);
+      }
+    }
+
+    loadDaySchedule();
+    return () => {
+      alive = false;
+    };
+  }, [date, refresh]);
+
+  useEffect(() => {
+    let alive = true;
+
     async function loadIncomesForAppts() {
       const m = new Map();
       const needsFetch = [];
@@ -425,15 +497,45 @@ export default function Calendar() {
       : business?.schedule || fallbackSchedule;
   }, [business, staff, staffId]);
 
+  // Franjas habilitadas para la fecha: del staff elegido o, en "Todos", la
+  // unión del negocio y de cada staff. Si el backend no las informa, semanal.
+  const openIntervals = useMemo(() => {
+    if (!daySchedule || daySchedule.dateStr !== date) {
+      return activeSchedule?.intervals || [];
+    }
+
+    if (staffId) {
+      const st = daySchedule.staff?.find((s) => s.staffId === staffId);
+      const src = st || daySchedule.business;
+      return src?.open ? src.intervals || [] : [];
+    }
+
+    const all = [daySchedule.business, ...(daySchedule.staff || [])]
+      .filter((x) => x?.open)
+      .flatMap((x) => x.intervals || []);
+    return mergeRanges(all);
+  }, [daySchedule, date, staffId, activeSchedule]);
+
+  const dayClosed = Boolean(daySchedule && daySchedule.dateStr === date) && openIntervals.length === 0;
+
+  // Rango visible: franjas habilitadas + turnos vigentes del día. Un turno
+  // fuera de la franja (siesta, horario recortado después, carga manual)
+  // siempre queda visible.
   const sections = useMemo(() => {
-    const intervals = activeSchedule?.intervals || [];
-    return intervals.map((intv, idx) => ({
-      key: idx,
-      title: idx === 0 ? "Mañana" : "Tarde",
+    const ranges = [...openIntervals, ...appts.map(apptRange)];
+    let merged = mergeRanges(ranges);
+
+    // Día cerrado sin turnos: se muestra el horario semanal para permitir
+    // cargas manuales, con el aviso de día cerrado.
+    if (merged.length === 0) merged = mergeRanges(activeSchedule?.intervals || []);
+
+    return merged.map((intv, idx) => ({
+      key: `${idx}-${intv.start}`,
+      title: sectionTitle(intv.start, intv.end),
       start: intv.start,
       end: intv.end,
     }));
-  }, [activeSchedule]);
+  }, [openIntervals, appts, activeSchedule]);
 
   function openNewAppt(prefill) {
     setNewPrefill(prefill || null);
@@ -441,7 +543,7 @@ export default function Calendar() {
   }
 
   function isSlotFree({ slotMin, staffIdCheck }) {
-    const slotISO = combineDateAndTime(date, minToHM(slotMin)).toISOString();
+    const slotISO = businessDateTime(date, minToHM(slotMin)).toISOString();
 
     for (const a of appts) {
       if (staffIdCheck && a.staffId !== staffIdCheck) continue;
@@ -549,6 +651,14 @@ export default function Calendar() {
           </div>
         ) : null}
 
+        {dayClosed ? (
+          <div className="card calDayNotice" style={{ padding: 12, marginBottom: 10 }}>
+            Día cerrado según el horario configurado
+            {daySchedule?.specialDay ? " (excepción para esta fecha)" : ""}.
+            {appts.length === 0 ? " Podés cargar un turno manual igualmente." : ""}
+          </div>
+        ) : null}
+
         <div
           className="calSections"
           onMouseMove={(e) => {
@@ -560,17 +670,14 @@ export default function Calendar() {
           }}
         >
           {sections.map((sec) => {
-            const secStart = combineDateAndTime(date, sec.start);
-            const secEnd = combineDateAndTime(date, sec.end);
-
-            const totalMin = minutesBetween(secStart, secEnd);
-            const laneHeightPx = totalMin * PX_PER_MIN;
-
             const secStartMin = hmToMin(sec.start);
             const secEndMin = hmToMin(sec.end);
 
+            const totalMin = secEndMin - secStartMin;
+            const laneHeightPx = totalMin * PX_PER_MIN;
+
             const apptsInSection = appts.filter((a) => {
-              const startMin = hmToMin(timeHHMMLocal(a.startAt));
+              const startMin = hmToMin(apptStartHM(a));
               return startMin >= secStartMin && startMin < secEndMin;
             });
 
@@ -579,17 +686,16 @@ export default function Calendar() {
             const nowLine = (() => {
               void nowTick;
 
-              const now = new Date();
               const todayStr = todayLocalISO();
               if (todayStr !== date) return null;
 
-              const nowMin = now.getHours() * 60 + now.getMinutes();
+              const nowMin = businessNowMinutes();
               if (nowMin < secStartMin || nowMin > secEndMin) return null;
 
               const topMin = nowMin - secStartMin;
               return {
                 topPx: topMin * PX_PER_MIN,
-                label: `${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
+                label: minToHM(nowMin),
               };
             })();
 
@@ -681,7 +787,7 @@ export default function Calendar() {
                       ) : null}
 
                       {apptsInSection.map((a) => {
-                        const startLabel = timeHHMMLocal(a.startAt);
+                        const startLabel = apptStartHM(a);
                         const startMin = hmToMin(startLabel);
 
                         const aStart = new Date(a.startAt);
@@ -804,7 +910,7 @@ export default function Calendar() {
                               </div>
 
                               {items.map((a) => {
-                                const startLabel = timeHHMMLocal(a.startAt);
+                                const startLabel = apptStartHM(a);
                                 const startMin = hmToMin(startLabel);
 
                                 const aStart = new Date(a.startAt);
@@ -1025,7 +1131,7 @@ function NewAppointmentModal({
     const st = staffList.find((s) => s.id === staffId);
 
     const fullName = `${String(firstName).trim()} ${String(lastName).trim()}`.trim();
-    const startAtISO = combineDateAndTime(date, timeHM).toISOString();
+    const startAtISO = businessDateTime(date, timeHM).toISOString();
     const trimmedEmail = String(email || "").trim();
 
     try {
