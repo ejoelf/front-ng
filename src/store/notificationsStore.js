@@ -40,6 +40,7 @@ export function useNotifications() {
     }
 
     socket.on("notification:new", handleNewNotification);
+    if (!socket.connected) socket.connect();
 
     return () => {
       socket.off("notification:new", handleNewNotification);
