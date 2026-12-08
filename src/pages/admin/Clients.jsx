@@ -145,12 +145,12 @@ async function apiMarkIncomePaid(payload) {
 }
 
 async function apiListServices() {
-  const { data } = await api.get("/services");
+  const { data } = await api.get("/services", { params: { images: 0 } });
   return data?.services || [];
 }
 
 async function apiListStaff() {
-  const { data } = await api.get("/staff");
+  const { data } = await api.get("/staff", { params: { images: 0 } });
   return data?.staff || [];
 }
 

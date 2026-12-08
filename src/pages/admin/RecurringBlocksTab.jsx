@@ -57,7 +57,7 @@ export default function RecurringBlocksTab({ onChanged = () => {} }) {
       setLoading(true);
       try {
         const [stRes, rbRes] = await Promise.all([
-          api.get("/staff").catch(() => ({ data: null })),
+          api.get("/staff", { params: { images: 0 } }).catch(() => ({ data: null })),
           api.get("/recurring-blocks").catch(() => ({ data: null })),
         ]);
 

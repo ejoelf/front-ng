@@ -8,6 +8,11 @@ const SOCKET_URL = API_URL?.replace(/\/api\/?$/, "");
 export const socket = io(SOCKET_URL, {
   transports: ["websocket"],
   withCredentials: true,
+  // Se conecta desde el panel (useNotifications), no al cargar el sitio público.
+  autoConnect: false,
+  // El backend solo acepta sockets del panel con sesión. La función se evalúa
+  // en cada (re)conexión, así toma el token vigente después del login/refresh.
+  auth: (cb) => cb({ token: localStorage.getItem("nd_access_token") || "" }),
 });
 
 socket.on("connect", () => {

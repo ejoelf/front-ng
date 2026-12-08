@@ -83,8 +83,8 @@ export default function Booking() {
         setLoadingBase(true);
 
         const [sv, st] = await Promise.all([
-          api.get("/public/services"),
-          api.get("/public/staff"),
+          api.get("/public/services", { params: { images: 0 } }),
+          api.get("/public/staff", { params: { images: 0 } }),
         ]);
 
         if (!alive) return;

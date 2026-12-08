@@ -169,13 +169,14 @@ export default function ManageAppointment() {
       try {
         setLoadingStaff(true);
 
-        const { data } = await api.get("/staff");
+        // Endpoints públicos: esta página la usa el cliente sin sesión.
+        const { data } = await api.get("/public/staff", { params: { images: 0 } });
         const fullStaff = Array.isArray(data?.staff) ? data.staff : [];
 
         let allowedStaff = fullStaff.filter((s) => s?.isActive !== false);
 
         try {
-          const serviceRes = await api.get("/services");
+          const serviceRes = await api.get("/public/services", { params: { images: 0 } });
           const services = Array.isArray(serviceRes?.data?.services)
             ? serviceRes.data.services
             : [];
@@ -183,11 +184,12 @@ export default function ManageAppointment() {
             (s) => String(s.id) === String(appointment.serviceId)
           );
 
-          if (
-            Array.isArray(service?.allowedStaff) &&
-            service.allowedStaff.length > 0
-          ) {
-            const allowedIds = service.allowedStaff.map((s) =>
+          const allowedList = Array.isArray(service?.allowedStaffIds)
+            ? service.allowedStaffIds
+            : service?.allowedStaff;
+
+          if (Array.isArray(allowedList) && allowedList.length > 0) {
+            const allowedIds = allowedList.map((s) =>
               typeof s === "object" ? String(s.id) : String(s)
             );
 
