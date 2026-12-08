@@ -392,7 +392,7 @@ export default function Settings() {
         />
       ) : null}
 
-      {tab === "user" ? <UserTab onToast={show} onConfirm={openConfirm} /> : null}
+      {tab === "user" ? <UserTab onToast={show} /> : null}
 
       <Modal
         open={confirmOpen}
@@ -1901,10 +1901,11 @@ function CalendarTab({
 
 /* ===================== USUARIO (REAL) ===================== */
 
-function UserTab({ onToast, onConfirm }) {
+function UserTab({ onToast }) {
   const [loading, setLoading] = useState(false);
 
   const [username, setUsername] = useState("");
+  const [currentPass, setCurrentPass] = useState("");
   const [pass1, setPass1] = useState("");
   const [pass2, setPass2] = useState("");
 
@@ -1946,12 +1947,21 @@ function UserTab({ onToast, onConfirm }) {
       return;
     }
 
+    if (!currentPass) {
+      onToast?.({
+        type: "error",
+        title: "Falta la contraseña actual",
+        message: "Ingresá tu contraseña actual para guardar los cambios.",
+      });
+      return;
+    }
+
     if (pass1 || pass2) {
-      if (String(pass1).length < 6) {
+      if (String(pass1).trim().length < 8) {
         onToast?.({
           type: "error",
           title: "Contraseña débil",
-          message: "Usá mínimo 6 caracteres.",
+          message: "Usá mínimo 8 caracteres.",
         });
         return;
       }
@@ -1971,6 +1981,7 @@ function UserTab({ onToast, onConfirm }) {
       await api.patch("/account/credentials", {
         username: u,
         password: pass1 ? String(pass1) : "",
+        currentPassword: String(currentPass),
       });
 
       onToast?.({
@@ -1978,6 +1989,7 @@ function UserTab({ onToast, onConfirm }) {
         title: "Guardado",
         message: "Credenciales actualizadas.",
       });
+      setCurrentPass("");
       setPass1("");
       setPass2("");
     } catch (e) {
@@ -1991,44 +2003,6 @@ function UserTab({ onToast, onConfirm }) {
     }
   }
 
-  async function reset() {
-    onConfirm?.({
-      title: "Restablecer credenciales",
-      message:
-        "Esto vuelve el usuario/contraseña a nico / nico789.\n\n¿Seguro que querés continuar?",
-      confirmText: "Sí, restablecer",
-      tone: "danger",
-      onConfirm: async () => {
-        try {
-          setLoading(true);
-
-          await api.patch("/account/credentials", {
-            username: "nico",
-            password: "nico789",
-          });
-
-          setUsername("nico");
-          setPass1("");
-          setPass2("");
-
-          onToast?.({
-            type: "success",
-            title: "Listo",
-            message: "Se restableció a nico/nico789.",
-          });
-        } catch (e) {
-          onToast?.({
-            type: "error",
-            title: "Error",
-            message: e?.response?.data?.error?.message || "No se pudo restablecer.",
-          });
-        } finally {
-          setLoading(false);
-        }
-      },
-    });
-  }
-
   return (
     <div className="panel card">
       <div className="panelHeader">
@@ -2038,10 +2012,6 @@ function UserTab({ onToast, onConfirm }) {
             Modo real: se guarda en el servidor (backend).
           </div>
         </div>
-
-        <Button variant="danger" type="button" onClick={reset} disabled={loading}>
-          Restablecer
-        </Button>
       </div>
 
       <div className="form">
@@ -2050,6 +2020,16 @@ function UserTab({ onToast, onConfirm }) {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           placeholder="nico"
+          disabled={loading}
+        />
+
+        <Input
+          label="Contraseña actual"
+          type="password"
+          value={currentPass}
+          onChange={(e) => setCurrentPass(e.target.value)}
+          placeholder="••••••••"
+          autoComplete="current-password"
           disabled={loading}
         />
 
@@ -2079,7 +2059,8 @@ function UserTab({ onToast, onConfirm }) {
         </div>
 
         <div className="muted small">
-          Tip: si dejás contraseña vacía, solo cambia el usuario.
+          Para cualquier cambio pedimos tu contraseña actual. Si dejás la nueva
+          contraseña vacía, solo cambia el usuario.
         </div>
       </div>
     </div>
