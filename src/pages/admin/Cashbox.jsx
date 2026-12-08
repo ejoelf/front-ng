@@ -122,7 +122,7 @@ export default function Cashbox() {
     async function loadServices() {
       setServicesLoading(true);
       try {
-        const { data } = await api.get("/services");
+        const { data } = await api.get("/services", { params: { images: 0 } });
         const list = Array.isArray(data?.services)
           ? data.services
           : Array.isArray(data)

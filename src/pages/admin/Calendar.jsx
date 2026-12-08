@@ -338,8 +338,8 @@ export default function Calendar() {
       try {
         const [bRes, stRes, svRes, clRes] = await Promise.all([
           api.get("/business").catch(() => ({ data: null })),
-          api.get("/staff").catch(() => ({ data: null })),
-          api.get("/services").catch(() => ({ data: null })),
+          api.get("/staff", { params: { images: 0 } }).catch(() => ({ data: null })),
+          api.get("/services", { params: { images: 0 } }).catch(() => ({ data: null })),
           api
             .get("/clients", { params: { limit: 500 } })
             .catch(() => ({ data: null })),

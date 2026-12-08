@@ -170,13 +170,13 @@ export default function ManageAppointment() {
         setLoadingStaff(true);
 
         // Endpoints públicos: esta página la usa el cliente sin sesión.
-        const { data } = await api.get("/public/staff");
+        const { data } = await api.get("/public/staff", { params: { images: 0 } });
         const fullStaff = Array.isArray(data?.staff) ? data.staff : [];
 
         let allowedStaff = fullStaff.filter((s) => s?.isActive !== false);
 
         try {
-          const serviceRes = await api.get("/public/services");
+          const serviceRes = await api.get("/public/services", { params: { images: 0 } });
           const services = Array.isArray(serviceRes?.data?.services)
             ? serviceRes.data.services
             : [];

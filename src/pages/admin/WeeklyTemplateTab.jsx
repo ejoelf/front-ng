@@ -91,7 +91,7 @@ export default function WeeklyTemplateTab({ onChanged = () => {} }) {
     async function load() {
       setLoading(true);
       try {
-        const res = await api.get("/staff");
+        const res = await api.get("/staff", { params: { images: 0 } });
         if (!alive) return;
 
         const list = normalizeList(res.data, "staff");

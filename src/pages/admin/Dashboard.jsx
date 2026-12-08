@@ -160,8 +160,8 @@ export default function Dashboard() {
         setError("");
 
         const [stRes, svRes] = await Promise.all([
-          api.get("/staff"),
-          api.get("/services"),
+          api.get("/staff", { params: { images: 0 } }),
+          api.get("/services", { params: { images: 0 } }),
         ]);
 
         if (!alive) return;
