@@ -1,7 +1,7 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import PublicLayout from "../layouts/PublicLayout";
-import AdminLayout from "../layouts/AdminLayout";
 
 import ProtectedRoute from "./ProtectedRoute";
 import PublicOnlyRoute from "./PublicOnlyRoute";
@@ -10,19 +10,23 @@ import Home from "../pages/public/Home";
 import Booking from "../pages/public/Booking";
 import ManageAppointment from "../pages/public/ManageAppointment"; // 🔥 NUEVO
 
-import Login from "../pages/admin/Login";
-import Dashboard from "../pages/admin/Dashboard";
-import Calendar from "../pages/admin/Calendar";
-import Clients from "../pages/admin/Clients";
-import Cashbox from "../pages/admin/Cashbox";
-import Settings from "../pages/admin/Settings";
-import Exports from "../pages/admin/Exports";
-import MonthlyReport from "../pages/admin/MonthlyReport";
+// El panel se carga recién al entrar a /admin: el cliente que reserva no
+// descarga el panel, jsPDF ni socket.io.
+const AdminLayout = lazy(() => import("../layouts/AdminLayout"));
+const Login = lazy(() => import("../pages/admin/Login"));
+const Dashboard = lazy(() => import("../pages/admin/Dashboard"));
+const Calendar = lazy(() => import("../pages/admin/Calendar"));
+const Clients = lazy(() => import("../pages/admin/Clients"));
+const Cashbox = lazy(() => import("../pages/admin/Cashbox"));
+const Settings = lazy(() => import("../pages/admin/Settings"));
+const Exports = lazy(() => import("../pages/admin/Exports"));
+const MonthlyReport = lazy(() => import("../pages/admin/MonthlyReport"));
 
 import NotFound from "../pages/NotFound";
 
 export default function AppRouter() {
   return (
+    <Suspense fallback={null}>
     <Routes>
       {/* ================= PUBLIC ================= */}
       <Route element={<PublicLayout />}>
@@ -65,5 +69,6 @@ export default function AppRouter() {
       {/* ================= 404 ================= */}
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
   );
 }
