@@ -1,125 +1,32 @@
 import "./PublicFooter.css";
 import { Link } from "react-router-dom";
-import { FaWhatsapp, FaInstagram } from "react-icons/fa";
-
-function scrollToId(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-const WHATSAPP_NUMBER = "543585737060"; // +54 358 573 7060
-const WHATSAPP_TEXT = encodeURIComponent(
-  "Hola! Mi nombre es (TU NOMBRE). Quería saber si tenés turno disponible para el día de hoy. Gracias!"
-);
-const WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_TEXT}`;
-
-const INSTAGRAM_HREF = "https://www.instagram.com/nico.galicia/";
-const NEXO_HREF = "https://nexo-digital.tech/";
+import { SITE, waUrl } from "../../config/site";
 
 export default function PublicFooter() {
   return (
-    <footer className="pubFooter">
-      <div className="pubFooterInner">
-        {/* Columna Izquierda */}
-        <div className="pubFooterCol">
-          <div className="pubFooterHeading">Navegación</div>
-
-          <nav className="pubFooterNav" aria-label="Navegación del sitio">
-            <button
-              type="button"
-              onClick={() => scrollToId("inicio")}
-              className="pubFooterLink"
-            >
-              Inicio
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToId("servicios")}
-              className="pubFooterLink"
-            >
-              Servicios
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToId("equipo")}
-              className="pubFooterLink"
-            >
-              Equipo
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToId("contacto")}
-              className="pubFooterLink"
-            >
-              Contacto
-            </button>
-          </nav>
-        </div>
-
-        {/* Columna Centro */}
-        <div className="pubFooterCol pubFooterCenter">
-          <div className="pubFooterHeading">Seguinos</div>
-
-          <div className="pubSocial">
-            <a
-              href={WHATSAPP_HREF}
-              aria-label="WhatsApp"
-              className="pubSocialBtn"
-              target="_blank"
-              rel="noreferrer"
-              title="Escribinos por WhatsApp"
-            >
-              <FaWhatsapp />
-            </a>
-
-            <a
-              href={INSTAGRAM_HREF}
-              aria-label="Instagram"
-              className="pubSocialBtn"
-              target="_blank"
-              rel="noreferrer"
-              title="Ver Instagram"
-            >
-              <FaInstagram />
-            </a>
-          </div>
-        </div>
-
-        {/* Columna Derecha */}
-        <div className="pubFooterCol pubFooterRight">
-          <div className="pubFooterHeading">Sistema</div>
-
-          <Link to="/admin/login" className="pubFooterLink asLink">
-            Ingresar
-          </Link>
-        </div>
+    <footer className="pubFoot">
+      <div>
+        <img className="pubFootLogo" src="/LogoNG.png" alt="NG" />
+        <p>General Paz 16, Las Higueras · {SITE.phoneDisplay}</p>
       </div>
-
-      {/* Barra inferior */}
-      <div className="pubFooterBottom">
-        <div className="pubFooterBottomInner">
-          <div className="pubFooterCopy">
-            © 2026{" "}
-            <span className="pubFooterBrand">NG – hair stylist men</span> · Todos
-            los derechos reservados
-          </div>
-
-          <div className="pubFooterMade">
-            Creado por{" "}
-            <a
-              href={NEXO_HREF}
-              className="pubLink"
-              target="_blank"
-              rel="noreferrer"
-            >
-              NexoDigital
-            </a>
-          </div>
-        </div>
+      <div className="pubFootCol">
+        <a href={SITE.instagramUrl} target="_blank" rel="noreferrer">Instagram</a>
+        <a href={waUrl("¡Hola! Quería hacer una consulta.")} target="_blank" rel="noreferrer">WhatsApp</a>
+        <a href={`mailto:${SITE.email}`}>Email</a>
+      </div>
+      <div className="pubFootCol">
+        <Link to="/#servicios">Servicios</Link>
+        <Link to="/turno">Mi turno</Link>
+        <Link to="/privacidad">Política de privacidad</Link>
+      </div>
+      <div className="pubFootLegal">
+        <span>© {new Date().getFullYear()} NG · Nico Galicia. Todos los derechos reservados.</span>
+        <span>
+          Sitio desarrollado por{" "}
+          <a className="nd" href={SITE.nexoUrl} target="_blank" rel="noreferrer">NexoDigital</a>
+          {" · "}
+          <Link to="/admin/login">Acceso privado</Link>
+        </span>
       </div>
     </footer>
   );

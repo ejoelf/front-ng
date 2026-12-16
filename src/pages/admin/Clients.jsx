@@ -13,6 +13,7 @@ import {
 } from "../../utils/labels";
 
 import api from "../../services/http";
+import Select from "../../components/common/Select";
 
 /** Utils */
 function initials(name = "") {
@@ -74,7 +75,7 @@ function capitalizeWords(value) {
     .trim()
     .toLowerCase()
     .replace(/\s+/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+    .replace(/(^|[\s-])(\S)/g, (_m, sep, ch) => sep + ch.toUpperCase());
 }
 
 // ✅ Círculo de estado de deuda
@@ -875,13 +876,13 @@ function ClientModal({ client, servicesById, staffById, onSaved, onDeleted }) {
           <div className="payGrid" style={{ marginTop: 10 }}>
             <label className="selectField">
               <div className="label">Método</div>
-              <select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>
+              <Select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>
                 {PAYMENT_OPTIONS.map((opt) => (
                   <option key={opt.code} value={opt.code}>
                     {labelPaymentMethod(opt.code)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             <label className="selectField">

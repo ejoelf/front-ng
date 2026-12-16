@@ -31,7 +31,7 @@
 /* ✅ input month con estilo consistente */
 .monthlyCtrl input[type="month"] {
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text);
@@ -40,8 +40,8 @@
 }
 
 .monthlyCtrl input[type="month"]:focus {
-  border-color: rgba(110, 231, 255, 0.45);
-  box-shadow: 0 0 0 3px rgba(110, 231, 255, 0.12);
+  border-color: rgba(198,164,107,0.45);
+  box-shadow: 0 0 0 3px rgba(198,164,107,0.12);
 }
 
 .monthlyGrid {
@@ -84,7 +84,7 @@
 .monthlyTable {
   width: 100%;
   border-collapse: collapse;
-  border-radius: 12px;
+  border-radius: 2px;
   overflow: hidden;
 }
 

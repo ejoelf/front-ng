@@ -1,179 +1,83 @@
-// src/pages/Home/Home.jsx
 import "./Home.css";
-import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
-import api from "../../services/http";
-
+import { usePublicData } from "../../hooks/usePublicData";
+import NGLoader from "../../components/common/NGLoader";
 import HeroSection from "../../components/public/sections/HeroSection";
 import ServicesSection from "../../components/public/sections/ServicesSection";
 import TeamSection from "../../components/public/sections/TeamSection";
+import ReviewsSection from "../../components/public/sections/ReviewsSection";
+import VisitSection from "../../components/public/sections/VisitSection";
 import ContactSection from "../../components/public/sections/ContactSection";
-import PublicLoader from "../../components/public/PublicLoader";
 
-function sleep(ms) {
-  return new Promise((r) => setTimeout(r, ms));
+const pickBusiness = (d) => d?.business ?? null;
+const pickServices = (d) => (Array.isArray(d?.services) ? d.services : []);
+const pickStaff = (d) => (Array.isArray(d?.staff) ? d.staff : []);
+
+function Section({ id, title, sub, children }) {
+  return (
+    <section className="hSec" id={id}>
+      <div className="hHead">
+        <h2>{title}</h2>
+        {sub ? <p className="hSub">{sub}</p> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Loaded({ state, cap, msgs, children }) {
+  if (state.data && (!Array.isArray(state.data) || state.data.length)) {
+    return <div className="nglReveal">{children(state.data)}</div>;
+  }
+  if (state.failed) return <NGLoader cap={cap} failed onRetry={state.retry} />;
+  if (state.loading) return <NGLoader cap={cap} msgs={msgs} />;
+  return children(state.data || []);
 }
 
 export default function Home() {
-  const [business, setBusiness] = useState(null);
-
-  const [services, setServices] = useState([]);
-  const [staff, setStaff] = useState([]);
-
-  const [loadingServices, setLoadingServices] = useState(true);
-  const [loadingStaff, setLoadingStaff] = useState(true);
-
-  const [attemptServices, setAttemptServices] = useState(0);
-  const [attemptStaff, setAttemptStaff] = useState(0);
-
-  const aliveRef = useRef(true);
-
-  useEffect(() => {
-    aliveRef.current = true;
-    return () => {
-      aliveRef.current = false;
-    };
-  }, []);
-
-  // Traemos business 1 vez (si falla no pasa nada, Hero tiene fallback)
-  useEffect(() => {
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const res = await api.get("/public/business");
-        if (cancelled || !aliveRef.current) return;
-        setBusiness(res?.data?.business ?? null);
-      } catch {
-        if (cancelled || !aliveRef.current) return;
-        setBusiness(null);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // ✅ Servicios con reintentos (para cold start)
-  useEffect(() => {
-    let cancelled = false;
-
-    const delays = [0, 1500, 2500, 4000, 6500, 10000, 15000]; // ~40s total
-
-    (async () => {
-      setLoadingServices(true);
-
-      for (let i = 0; i < delays.length; i++) {
-        if (cancelled || !aliveRef.current) return;
-
-        setAttemptServices(i + 1);
-        if (delays[i] > 0) await sleep(delays[i]);
-
-        try {
-          const res = await api.get("/public/services");
-          if (cancelled || !aliveRef.current) return;
-
-          const rows = Array.isArray(res?.data?.services) ? res.data.services : [];
-
-          // si viene vacío, probablemente el back recién despertó / seed / etc -> reintenta
-          if (rows.length === 0) {
-            continue;
-          }
-
-          setServices(rows);
-          setLoadingServices(false);
-          return;
-        } catch {
-          // sigue intentando
-        }
-      }
-
-      // agotó intentos: dejamos vacío y apagamos loader
-      if (cancelled || !aliveRef.current) return;
-      setServices([]);
-      setLoadingServices(false);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // ✅ Staff con reintentos (para cold start)
-  useEffect(() => {
-    let cancelled = false;
-
-    const delays = [0, 1500, 2500, 4000, 6500, 10000, 15000];
-
-    (async () => {
-      setLoadingStaff(true);
-
-      for (let i = 0; i < delays.length; i++) {
-        if (cancelled || !aliveRef.current) return;
-
-        setAttemptStaff(i + 1);
-        if (delays[i] > 0) await sleep(delays[i]);
-
-        try {
-          const res = await api.get("/public/staff");
-          if (cancelled || !aliveRef.current) return;
-
-          const rows = Array.isArray(res?.data?.staff) ? res.data.staff : [];
-
-          if (rows.length === 0) {
-            continue;
-          }
-
-          setStaff(rows);
-          setLoadingStaff(false);
-          return;
-        } catch {
-          // sigue intentando
-        }
-      }
-
-      if (cancelled || !aliveRef.current) return;
-      setStaff([]);
-      setLoadingStaff(false);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const business = usePublicData("business", "/public/business", pickBusiness, { retryIfEmpty: false });
+  const services = usePublicData("services", "/public/services", pickServices);
+  const staff = usePublicData("staff", "/public/staff", pickStaff);
 
   return (
     <div className="home">
-      <div id="inicio" />
-      <HeroSection business={business} />
+      <HeroSection business={business.data} />
 
-      <div id="servicios" />
-      {loadingServices ? (
-        <div style={{ padding: "0 0 18px 0" }}>
-          <PublicLoader
-            title="Aguarde un momento…"
-            subtitle={`Estamos cargando nuestros servicios. (Intento ${attemptServices})`}
-          />
+      <Section id="servicios" title="Servicios">
+        <Loaded state={services} cap="Servicios" msgs={["Afilando las tijeras", "Preparando la carta", "Ya casi está"]}>
+          {(list) => <ServicesSection services={list} />}
+        </Loaded>
+      </Section>
+
+      <div className="casa">
+        <div className="casaPic">
+          <img src="/la-casa.jpg" alt="Nico compartiendo un mate en el local" loading="lazy" />
         </div>
-      ) : (
-        <ServicesSection services={services} />
-      )}
-
-      <div id="equipo" />
-      {loadingStaff ? (
-        <div style={{ padding: "0 0 18px 0" }}>
-          <PublicLoader
-            title="Aguarde un momento…"
-            subtitle={`Estamos cargando nuestro equipo. (Intento ${attemptStaff})`}
-          />
+        <div className="casaTxt">
+          <h2>Confianza, estilo y pasión en cada corte.</h2>
+          <p>Un lugar pensado para que vengas, te sientas cómodo y salgas con el corte que querías. Sin apuro, con buen trato.</p>
+          <Link to="/reservar" className="ngBtn ghost">Reservar turno</Link>
         </div>
-      ) : (
-        <TeamSection staff={staff} />
-      )}
+      </div>
 
-      <div id="contacto" />
-      <ContactSection business={business} />
+      <Section id="equipo" title="Equipo" sub="Quién te atiende">
+        <Loaded state={staff} cap="Equipo" msgs={["Llamando al equipo", "Acomodando las sillas", "Ya casi está"]}>
+          {(list) => <TeamSection staff={list} />}
+        </Loaded>
+      </Section>
+
+      <Section id="resenas" title="Reseñas">
+        <ReviewsSection />
+      </Section>
+
+      <Section id="visitas" title="Visitas">
+        <VisitSection business={business.data} />
+      </Section>
+
+      <Section id="contacto" title="Contacto">
+        <ContactSection />
+      </Section>
     </div>
   );
 }

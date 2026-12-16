@@ -1,4 +1,15 @@
-.home {
-  display: grid;
-  gap: 0;
+.hSec{padding:110px 40px;border-top:1px solid var(--border)}
+.hHead{margin-bottom:50px}
+.hSec h2,.casaTxt h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,70px);letter-spacing:-1px;margin:0;line-height:1.05}
+.hSub{color:var(--muted);font-size:13px;letter-spacing:4px;text-transform:uppercase;margin:14px 0 0}
+.casa{display:grid;grid-template-columns:.85fr 1fr;min-height:520px;border-top:1px solid var(--border)}
+.casaPic{min-height:520px;max-height:620px;overflow:hidden}
+.casaPic img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 78%;filter:brightness(.66) contrast(1.05)}
+.casaTxt{padding:90px 60px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.casaTxt p{color:var(--muted);max-width:420px;margin:20px 0 34px;font-size:17px}
+@media(max-width:900px){
+  .hSec{padding:70px 22px}
+  .casa{grid-template-columns:1fr}
+  .casaPic{min-height:380px}
+  .casaTxt{padding:50px 22px}
 }

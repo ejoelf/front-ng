@@ -1,14 +1,13 @@
 import "./Login.css";
-import Input from "../../components/common/Input";
-import Button from "../../components/common/Button";
+import NGLoader from "../../components/common/NGLoader";
 import { useMemo, useState } from "react";
 import { login } from "../../store/authStore";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function Login() {
   const nav = useNavigate();
 
-  const [username, setUsername] = useState("nico");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -50,49 +49,42 @@ export default function Login() {
 
   return (
     <div className="loginWrap">
-      <div className="loginBgGlow loginBgGlowOne" />
-      <div className="loginBgGlow loginBgGlowTwo" />
-
-      <form className="loginCard card" onSubmit={onSubmit}>
-        <div className="loginTop">
-          <div className="loginBadge">Panel interno</div>
-
-          <div className="loginBrand">
-            <div className="loginLogo">NG</div>
-
-            <div className="loginHeadText">
-              <h2>Bienvenido</h2>
-              <p className="muted loginSub">
-                Ingresá al panel de administración de Peluquería NG.
-              </p>
-            </div>
-          </div>
+      <div className="loginSide">
+        <img className="loginSideLogo" src="/LogoNG.png" alt="NG" />
+        <div>
+          <div className="cap">Panel de gestión</div>
+          <div className="loginBig">Tu agenda.<br /><i>En orden.</i></div>
         </div>
+        <div className="cap">NG · Nico Galicia Mens hair stylist</div>
+      </div>
 
-        <div className="loginFields">
-          <Input
-            label="Usuario"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="usuario"
-          />
+      <div className="loginForm">
+        <form className="loginBox" onSubmit={onSubmit}>
+          <img className="loginLogo" src="/LogoNG.png" alt="NG Nico Galicia" />
+          <h1>Acceso privado</h1>
+          <div className="cap loginCap">Solo para el equipo de NG</div>
 
-          <div className="inputIconWrap">
-            <Input
-              label="Contraseña"
-              type={showPass ? "text" : "password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-            />
+          <label className="loginF">
+            <span>Usuario</span>
+            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" />
+          </label>
 
-            <button
-              type="button"
-              className="eyeBtn"
-              onClick={() => setShowPass((x) => !x)}
-              aria-label={showPass ? "Ocultar contraseña" : "Mostrar contraseña"}
-              title={showPass ? "Ocultar" : "Mostrar"}
-            >
+          <label className="loginF">
+            <span>Contraseña</span>
+            <div className="loginPass">
+              <input
+                type={showPass ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                className="eyeBtn"
+                onClick={() => setShowPass((x) => !x)}
+                aria-label={showPass ? "Ocultar contraseña" : "Mostrar contraseña"}
+                title={showPass ? "Ocultar" : "Mostrar"}
+              >
               {showPass ? (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                   <path
@@ -135,28 +127,23 @@ export default function Login() {
                   />
                 </svg>
               )}
-            </button>
-          </div>
-        </div>
+              </button>
+            </div>
+          </label>
 
-        {error ? (
-          <div className="loginError" role="alert" aria-live="polite">
-            <div className="loginErrorDot" />
-            <div>{error}</div>
-          </div>
-        ) : null}
+          {error ? (
+            <div className="loginError" role="alert" aria-live="polite">{error}</div>
+          ) : null}
 
-        <div className="loginActions">
-          <Button type="submit" disabled={!canSubmit || loading}>
-            {loading ? "Entrando..." : "Entrar al panel"}
-          </Button>
+          {loading ? (
+            <NGLoader small msgs={["Ingresando", "Abriendo tu panel"]} />
+          ) : (
+            <button className="ngBtn loginBtn" type="submit" disabled={!canSubmit}>Ingresar</button>
+          )}
 
-          <div className="loginFoot muted">
-            Las credenciales del panel se administran desde{" "}
-            <b>Ajustes → Usuario</b>.
-          </div>
-        </div>
-      </form>
+          <Link className="loginBack" to="/">← Volver al sitio</Link>
+        </form>
+      </div>
     </div>
   );
 }

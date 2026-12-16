@@ -1,72 +1,83 @@
+/* ===== V2 · estilo "editorial oscuro" (B1) ===== */
 :root {
-  --bg: #0b0c10;
-  --panel: #11131a;
-  --text: #e8e8ea;
-  --muted: #a7a7ad;
-  --border: rgba(255, 255, 255, 0.10);
-  --primary: #6ee7ff;
-  --danger: #ff6b6b;
-  --radius: 14px;
-  --shadow: 0 10px 30px rgba(0,0,0,0.35);
-  --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  --bg: #070707;
+  --panel: #0e0e0d;
+  --panel-2: #151412;
+  --text: #f4f1ea;
+  --muted: #8a867e;
+  --border: #1f1f1d;
+  --border-strong: #2e2c28;
+  --primary: #c6a46b;
+  --primary-ink: #070707;
+  --ok: #7fae86;
+  --warn: #d9a24a;
+  --danger: #c4624f;
+  --wa: #25d366;
+  --radius: 2px;
+  --shadow: 0 18px 40px rgba(0,0,0,0.45);
+  --font: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
 
 body {
   margin: 0;
   font-family: var(--font);
   color: var(--text);
-
-  /* ✅ fondo base sólido */
   background: var(--bg);
-
-  /* ✅ necesario para el pseudo-elemento */
-  position: relative;
-}
-
-/* ✅ Fondo gradient fijo, NO se corta con el scroll */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-
-  background:
-    radial-gradient(1200px 800px at 15% 10%, rgba(110,231,255,0.12), transparent 60%),
-    radial-gradient(1000px 700px at 85% 30%, rgba(255,107,107,0.09), transparent 55%),
-    var(--bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 a { color: inherit; text-decoration: none; }
-button, input { font-family: inherit; }
+button, input, textarea, select { font-family: inherit; }
+img { max-width: 100%; }
 
-.container {
-  width: min(1100px, calc(100% - 32px));
-  margin: 0 auto;
-}
+input[type="date"], input[type="time"], input[type="month"] { color-scheme: dark; }
+
+::selection { background: var(--primary); color: var(--primary-ink); }
+
+.container { width: min(1240px, calc(100% - 44px)); margin: 0 auto; }
 
 .card {
-  background: rgba(255,255,255,0.03);
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
 }
 
-.hr {
-  height: 1px;
-  background: var(--border);
+.hr { height: 1px; background: var(--border); border: 0; margin: 18px 0; }
+
+/* utilidades de la V2 */
+.serif { font-family: var(--serif); font-weight: 400; }
+.cap { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+.kicker { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--primary); }
+
+.ngBtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 16px 26px; border: 1px solid var(--primary); background: var(--primary); color: var(--primary-ink);
+  font-size: 12px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; cursor: pointer;
+  transition: filter .15s, background .15s, color .15s;
+}
+.ngBtn:hover { filter: brightness(1.08); }
+.ngBtn.ghost { background: transparent; color: var(--text); border-color: var(--text); font-weight: 400; }
+.ngBtn.ghost:hover { border-color: var(--primary); color: var(--primary); filter: none; }
+.ngBtn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Campos del panel con el estilo de la V2 */
+.adminContent input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]),
+.adminContent textarea{
+  background: transparent;
   border: 0;
-  margin: 18px 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--text);
+  outline: none;
+  box-shadow: none;
 }
-
-/* ⚠️ como ya NO hay navbar, estos dos ya no tienen sentido
-   Si los dejás no rompen nada, pero es al pedo. */
-html {
-  scroll-padding-top: 0;
-}
-
-#inicio, #servicios, #equipo, #contacto {
-  scroll-margin-top: 0;
-}
+.adminContent input:focus,.adminContent textarea:focus{ border-bottom-color: var(--primary); }
+.adminContent input[type="checkbox"],.adminContent input[type="radio"]{ accent-color: var(--primary); }
+.adminContent table th{ font-weight:400; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }

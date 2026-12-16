@@ -8,7 +8,8 @@ import PublicOnlyRoute from "./PublicOnlyRoute";
 
 import Home from "../pages/public/Home";
 import Booking from "../pages/public/Booking";
-import ManageAppointment from "../pages/public/ManageAppointment"; // 🔥 NUEVO
+import ManageAppointment from "../pages/public/ManageAppointment";
+import Privacy from "../pages/public/Privacy";
 
 // El panel se carga recién al entrar a /admin: el cliente que reserva no
 // descarga el panel, jsPDF ni socket.io.
@@ -33,8 +34,8 @@ export default function AppRouter() {
         <Route index element={<Home />} />
         <Route path="reservar" element={<Booking />} />
 
-        {/* 🔥 NUEVA RUTA */}
         <Route path="turno" element={<ManageAppointment />} />
+        <Route path="privacidad" element={<Privacy />} />
       </Route>
 
       {/* ================= ADMIN LOGIN ================= */}

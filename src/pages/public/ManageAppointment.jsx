@@ -1,9 +1,11 @@
+import "./PublicPage.css";
 import "./ManageAppointment.css";
 
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
-import Button from "../../components/common/Button";
+import NGLoader from "../../components/common/NGLoader";
+import { labelApptStatus } from "../../utils/labels";
 import { useToast } from "../../components/common/Toast";
 import api from "../../services/http";
 import { formatDateDMY, formatTimeHHMM } from "../../utils/format";
@@ -32,11 +34,11 @@ function todayISO() {
 
 const WHATSAPP_NUMBER = "543585737060";
 const WHATSAPP_TEXT = encodeURIComponent(
-  "Hola! Mi nombre es (TU NOMBRE). Quería saber si es posible reprogramar un turno!"
+  "¡Hola! Quería consultar por la reprogramación de mi turno."
 );
+const WA_HREF = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_TEXT}`;
 
 export default function ManageAppointment() {
-  const navigate = useNavigate();
   const location = useLocation();
   const { show } = useToast();
 
@@ -460,64 +462,40 @@ export default function ManageAppointment() {
     resetSuccessState();
   }
 
+  const staffLabel = (s) => `${s?.firstName ?? ""} ${s?.lastName ?? ""}`.trim() || s?.name || "";
+
   function Modal() {
     if (!modal) return null;
-
+    const close = () => {
+      if (!submittingCancel) setModal(null);
+    };
     return (
-      <div className="modalOverlay">
-        <div className="modalBox">
-          <button
-            className="modalClose"
-            onClick={() => {
-              if (submittingCancel) return;
-              setModal(null);
-            }}
-          >
-            ✕
-          </button>
+      <div className="maOverlay" onClick={close}>
+        <div className="maModal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+          <button className="maClose" onClick={close} aria-label="Cerrar">✕</button>
 
           {modal === "cancel" && (
             <>
               <h3>¿Cancelar turno?</h3>
-              <p>Esta acción no se puede deshacer.</p>
-
-              <div className="modalActions">
-                <Button
-                  variant="danger"
-                  onClick={handleCancel}
-                  disabled={submittingCancel}
-                >
-                  {submittingCancel ? "Cancelando..." : "Sí, cancelar"}
-                </Button>
-
-                <Button
-                  onClick={() => setModal(null)}
-                  disabled={submittingCancel}
-                >
-                  Volver
-                </Button>
-              </div>
+              <p>Esta acción no se puede deshacer. Se libera el horario y te avisamos por email.</p>
+              {submittingCancel ? (
+                <NGLoader small msgs={["Cancelando tu turno"]} />
+              ) : (
+                <div className="maActions">
+                  <button className="maDanger" onClick={handleCancel}>Sí, cancelar</button>
+                  <button className="ngBtn ghost" onClick={close}>Volver</button>
+                </div>
+              )}
             </>
           )}
 
           {modal === "limit" && (
             <>
               <h3>Límite alcanzado</h3>
-              <p>
-                Este turno ya fue reprogramado demasiadas veces. Contactate
-                directamente con la peluquería.
-              </p>
-
-              <div className="modalActions">
-                <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_TEXT}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Button>Contactar WhatsApp</Button>
-                </a>
-
-                <Button onClick={() => setModal(null)}>Cerrar</Button>
+              <p>Este turno ya se reprogramó 2 veces. Para cambiarlo de nuevo, escribinos y lo vemos juntos.</p>
+              <div className="maActions">
+                <a className="ngBtn" href={WA_HREF} target="_blank" rel="noreferrer">Escribir por WhatsApp</a>
+                <button className="ngBtn ghost" onClick={close}>Cerrar</button>
               </div>
             </>
           )}
@@ -525,24 +503,14 @@ export default function ManageAppointment() {
           {modal === "codeFallback" && (
             <>
               <h3>No pudimos encontrar tu turno</h3>
-              <p>
-                Verificá los datos ingresados o usá el código de confirmación
-                que figura en el email que recibiste al reservar.
-              </p>
-
-              <input
-                placeholder="Ingresá tu código de confirmación"
-                value={manualCode}
-                onChange={(e) => setManualCode(e.target.value)}
-              />
-
-              <div className="modalActions">
-                <Button onClick={handleSearchByManualCode}>
-                  Buscar por código
-                </Button>
-                <Button variant="ghost" onClick={() => setModal(null)}>
-                  Cerrar
-                </Button>
+              <p>Revisá los datos o usá el código de confirmación que figura en el email que recibiste al reservar.</p>
+              <label className="maF">
+                <span>Código de confirmación</span>
+                <input inputMode="numeric" placeholder="Ej: 482915" value={manualCode} onChange={(e) => setManualCode(e.target.value)} />
+              </label>
+              <div className="maActions">
+                <button className="ngBtn" onClick={handleSearchByManualCode}>Buscar por código</button>
+                <button className="ngBtn ghost" onClick={close}>Cerrar</button>
               </div>
             </>
           )}
@@ -551,385 +519,208 @@ export default function ManageAppointment() {
     );
   }
 
+  const Head = ({ title = "Mi turno", text }) => (
+    <div className="pHead">
+      <h1>{title}</h1>
+      {text ? <p>{text}</p> : null}
+    </div>
+  );
+
+  const Details = ({ rows }) => (
+    <div className="maGrid">
+      {rows.map(([label, value]) => (
+        <div key={label}>
+          <small>{label}</small>
+          <b>{value || "—"}</b>
+        </div>
+      ))}
+    </div>
+  );
+
   if (searchMode) {
     return (
-      <section className="managePage">
-        <div className="manageCard">
-          <div className="manageTopBar">
-            <div>
-              <h2>Gestionar turno</h2>
-              <p className="manageTopHint">
-                Ingresá tu nombre y teléfono para buscar tu turno y elegir qué
-                querés hacer.
-              </p>
-            </div>
-          </div>
+      <main className="pPage">
+        <Head text="Ingresá tu nombre y teléfono para ver tu turno. Desde acá podés reprogramarlo o cancelarlo." />
+        <form
+          className="maSearch"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSearch();
+          }}
+        >
+          <label className="maF"><span>Nombre y apellido</span><input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
+          <label className="maF"><span>Teléfono</span><input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" /></label>
+          <button className="ngBtn" type="submit" disabled={loading}>Buscar turno</button>
+        </form>
 
-          <input
-            placeholder="Nombre y apellido"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+        {loading ? <NGLoader msgs={["Buscando tu turno", "Revisando la agenda", "Ya casi está"]} /> : null}
 
-          <input
-            placeholder="Teléfono"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-
-          <div className="manageSearchActions">
-            <Button
-              onClick={handleSearch}
-              className="searchBtn"
-              disabled={loading}
-            >
-              {loading ? "Buscando..." : "Buscar turno"}
-            </Button>
-
-            <Button variant="ghost" onClick={() => navigate("/")}>
-              Volver al inicio
-            </Button>
-          </div>
-
-          {appointmentsList.length > 0 ? (
-            <div className="manageList">
-              {appointmentsList.map((a) => (
-                <div key={a.id} className="manageItem">
-                  <div>
-                    <p>
-                      <strong>{a.serviceName}</strong>
-                    </p>
-                    <p>{formatDateDMY(a.startAt)}</p>
-                    <p>{formatTimeHHMM(a.startAt)}</p>
-                  </div>
-
-                  <Button onClick={() => loadAppointmentByCode(a.confirmationCode)}>
-                    Gestionar
-                  </Button>
+        {!loading && appointmentsList.length > 0 ? (
+          <div className="maList nglReveal">
+            <div className="cap">Encontramos {appointmentsList.length} turnos</div>
+            {appointmentsList.map((a) => (
+              <div key={a.id} className="maItem">
+                <div>
+                  <b>{a.serviceName}</b>
+                  <span>{formatDateDMY(a.startAt)} · {formatTimeHHMM(a.startAt)}</span>
                 </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
+                <button className="ngBtn ghost" onClick={() => loadAppointmentByCode(a.confirmationCode)}>Gestionar</button>
+              </div>
+            ))}
+          </div>
+        ) : null}
 
+        <p className="maHint">¿Tenés el código del email? <button type="button" onClick={() => setModal("codeFallback")}>Buscar por código</button></p>
         <Modal />
-      </section>
+      </main>
     );
   }
 
   if (loading) {
     return (
-      <section className="managePage">
-        <div className="manageCard">
-          <div className="manageTopBar">
-            <div>
-              <h2>Gestionar turno</h2>
-              <p className="manageTopHint">Cargando datos del turno...</p>
-            </div>
-
-            <Button variant="ghost" onClick={() => navigate("/")}>
-              Volver
-            </Button>
-          </div>
-        </div>
-      </section>
+      <main className="pPage">
+        <Head />
+        <NGLoader msgs={["Buscando tu turno", "Revisando la agenda", "Ya casi está"]} />
+      </main>
     );
   }
 
   if (!appointment) {
     return (
-      <section className="managePage">
-        <div className="manageCard">
-          <div className="manageTopBar">
-            <div>
-              <h2>Gestionar turno</h2>
-              <p className="manageTopHint">
-                No encontramos información para mostrar.
-              </p>
-            </div>
-
-            <Button variant="ghost" onClick={() => navigate("/")}>
-              Volver
-            </Button>
-          </div>
-
-          <div className="manageActions">
-            <Button onClick={resetToSearch}>Buscar otro turno</Button>
-            <Button variant="ghost" onClick={() => navigate("/")}>
-              Volver al inicio
-            </Button>
-          </div>
+      <main className="pPage">
+        <Head text="No encontramos información para mostrar." />
+        <div className="maActions">
+          <button className="ngBtn" onClick={resetToSearch}>Buscar otro turno</button>
+          <Link className="ngBtn ghost" to="/">Volver al inicio</Link>
         </div>
-      </section>
+      </main>
     );
   }
 
-  if (successState?.type === "cancelled") {
+  if (successState) {
     const appt = successState.appointment || appointment;
-
+    const cancelled = successState.type === "cancelled";
     return (
-      <section className="managePage">
-        <div className="manageCard highlightCard">
-          <div className="manageTopBar">
-            <div>
-              <h2>Turno cancelado</h2>
-              <p className="manageTopHint">
-                Lamentamos que hayas cancelado tu reserva. Ya enviamos la
-                confirmación correspondiente y esperamos verte pronto.
-              </p>
-            </div>
-
-            <Button variant="ghost" onClick={() => navigate("/")}>
-              Volver
-            </Button>
-          </div>
-
-          <div className="manageInfo">
-            <p>
-              <strong>Servicio:</strong> {appt?.serviceName}
-            </p>
-            <p>
-              <strong>Profesional:</strong> {appt?.staffName}
-            </p>
-            <p>
-              <strong>Fecha original:</strong> {formatDateDMY(appt?.startAt)}
-            </p>
-            <p>
-              <strong>Hora original:</strong> {formatTimeHHMM(appt?.startAt)}
-            </p>
-            <p>
-              <strong>Cliente:</strong> {appt?.clientName}
-            </p>
-            <p>
-              <strong>Estado:</strong> Cancelado
-            </p>
-          </div>
-
-          <div className="manageActions">
-            <Button onClick={resetToSearch}>Buscar otro turno</Button>
-            <Button variant="ghost" onClick={() => navigate("/")}>
-              Volver al inicio
-            </Button>
+      <main className="pPage">
+        <div className={`maDone nglReveal ${cancelled ? "bad" : ""}`}>
+          <div className="cap">{cancelled ? "Turno cancelado" : "Turno reprogramado"}</div>
+          <h1>{cancelled ? "Listo, lo cancelamos." : "¡Listo, quedó reprogramado!"}</h1>
+          <p>
+            {cancelled
+              ? "Te enviamos la confirmación por email. Cuando quieras, sacás un turno nuevo."
+              : "Te enviamos el nuevo detalle por email para que lo tengas a mano."}
+          </p>
+          <Details
+            rows={[
+              ["Servicio", appt?.serviceName],
+              ["Con", appt?.staffName],
+              [cancelled ? "Fecha original" : "Nueva fecha", formatDateDMY(appt?.startAt)],
+              [cancelled ? "Hora original" : "Nueva hora", formatTimeHHMM(appt?.startAt)],
+            ]}
+          />
+          <div className="maActions center">
+            {cancelled ? <Link className="ngBtn" to="/reservar">Reservar otro turno</Link> : null}
+            <button className={`ngBtn ${cancelled ? "ghost" : ""}`} onClick={resetToSearch}>Gestionar otro turno</button>
+            <Link className="ngBtn ghost" to="/">Volver al inicio</Link>
           </div>
         </div>
-      </section>
-    );
-  }
-
-  if (successState?.type === "rescheduled") {
-    const appt = successState.appointment || appointment;
-
-    return (
-      <section className="managePage">
-        <div className="manageCard highlightCard">
-          <div className="manageTopBar">
-            <div>
-              <h2>Turno reprogramado</h2>
-              <p className="manageTopHint">
-                Tu turno fue reprogramado correctamente. También te enviamos la
-                confirmación por email para que tengas el nuevo detalle a mano.
-              </p>
-            </div>
-
-            <Button variant="ghost" onClick={() => navigate("/")}>
-              Volver
-            </Button>
-          </div>
-
-          <div className="manageInfo">
-            <p>
-              <strong>Servicio:</strong> {appt?.serviceName}
-            </p>
-            <p>
-              <strong>Profesional:</strong> {appt?.staffName}
-            </p>
-            <p>
-              <strong>Nueva fecha:</strong> {formatDateDMY(appt?.startAt)}
-            </p>
-            <p>
-              <strong>Nueva hora:</strong> {formatTimeHHMM(appt?.startAt)}
-            </p>
-            <p>
-              <strong>Cliente:</strong> {appt?.clientName}
-            </p>
-            <p>
-              <strong>Código:</strong> {appt?.confirmationCode || "—"}
-            </p>
-          </div>
-
-          <div className="manageActions">
-            <Button onClick={resetToSearch}>Gestionar otro turno</Button>
-            <Button variant="ghost" onClick={() => navigate("/")}>
-              Volver al inicio
-            </Button>
-          </div>
-        </div>
-      </section>
+      </main>
     );
   }
 
   const isCancelled = appointment.status === "cancelled";
+  const used = appointment.rescheduleCount || 0;
 
   return (
-    <section className="managePage">
-      <div className={`manageCard ${highlight ? "highlightCard" : ""}`}>
-        <div className="manageTopBar">
+    <main className="pPage">
+      <Head text="Revisá tu reserva. Podés reprogramarla o cancelarla desde acá." />
+
+      <div className={`maCard nglReveal ${highlight ? "hl" : ""}`}>
+        <div className="maTop">
           <div>
-            <h2>Gestionar turno</h2>
-            <p className="manageTopHint">
-              Desde acá podés revisar la información de tu reserva, cancelarla o
-              reprogramarla.
-            </p>
+            <div className="cap">Código</div>
+            <div className="maCode">{appointment.confirmationCode || "—"}</div>
           </div>
-
-          <Button variant="ghost" onClick={() => navigate("/")}>
-            Volver
-          </Button>
+          <span className={`maSt ${isCancelled ? "bad" : ""}`}>{labelApptStatus(appointment.status)}</span>
         </div>
 
-        <div className="manageInfo">
-          <p>
-            <strong>Servicio:</strong> {appointment.serviceName}
-          </p>
-          <p>
-            <strong>Profesional:</strong> {appointment.staffName}
-          </p>
-          <p>
-            <strong>Fecha:</strong> {formatDateDMY(appointment.startAt)}
-          </p>
-          <p>
-            <strong>Hora:</strong> {formatTimeHHMM(appointment.startAt)}
-          </p>
-          <p>
-            <strong>Cliente:</strong> {appointment.clientName}
-          </p>
-          <p>
-            <strong>Teléfono:</strong> {appointment.clientPhone || "—"}
-          </p>
-          <p>
-            <strong>Email:</strong> {appointment.clientEmail || "—"}
-          </p>
-          <p>
-            <strong>Estado:</strong> {appointment.status}
-          </p>
-          <p>
-            <strong>Código:</strong> {appointment.confirmationCode || "—"}
-          </p>
-          <p>
-            <strong>Reprogramaciones usadas:</strong>{" "}
-            {appointment.rescheduleCount || 0}/2
-          </p>
-        </div>
+        <Details
+          rows={[
+            ["Servicio", appointment.serviceName],
+            ["Con", appointment.staffName],
+            ["Día", formatDateDMY(appointment.startAt)],
+            ["Hora", formatTimeHHMM(appointment.startAt)],
+          ]}
+        />
+        <p className="maSmall">
+          {appointment.clientName}
+          {appointment.clientPhone ? ` · ${appointment.clientPhone}` : ""}
+          {appointment.clientEmail ? ` · ${appointment.clientEmail}` : ""}
+          {" · "}Reprogramaciones usadas: {used}/2
+        </p>
 
         {mode === "view" ? (
-          <div className="manageActions">
-            <Button
-              variant="danger"
-              onClick={() => setModal("cancel")}
-              disabled={isCancelled}
-            >
-              Cancelar
-            </Button>
-
-            <Button onClick={handleOpenReschedule} disabled={isCancelled}>
-              Reprogramar
-            </Button>
-
-            <Button variant="ghost" onClick={resetToSearch}>
-              Buscar otro turno
-            </Button>
+          <div className="maActions">
+            <button className="ngBtn" onClick={handleOpenReschedule} disabled={isCancelled}>Reprogramar</button>
+            <button className="maDanger" onClick={() => setModal("cancel")} disabled={isCancelled}>Cancelar turno</button>
+            <a className="ngBtn ghost" href={WA_HREF} target="_blank" rel="noreferrer">Escribir por WhatsApp</a>
+            <button className="maLink" onClick={resetToSearch}>Buscar otro turno</button>
           </div>
         ) : null}
 
         {mode === "reschedule" ? (
-          <>
-            <div className="manageActions">
-              <label className="manageDateField">
-                <span>Elegí el profesional</span>
-                <select
-                  value={rescheduleStaffId}
-                  onChange={(e) => {
-                    setRescheduleStaffId(e.target.value);
-                    setSelectedSlot(null);
-                  }}
-                  disabled={
-                    loadingStaff ||
-                    staffOptions.length === 0 ||
-                    submittingReschedule
-                  }
-                >
-                  {loadingStaff ? (
-                    <option value="">Cargando profesionales...</option>
-                  ) : staffOptions.length === 0 ? (
-                    <option value="">No hay profesionales disponibles</option>
-                  ) : (
-                    staffOptions.map((staff) => (
-                      <option key={staff.id} value={staff.id}>
-                        {staff.name}
-                      </option>
-                    ))
-                  )}
-                </select>
-              </label>
-
-              <label className="manageDateField">
-                <span>Elegí una nueva fecha</span>
-                <input
-                  type="date"
-                  value={rescheduleDate}
-                  min={todayISO()}
-                  onChange={(e) => {
-                    setRescheduleDate(e.target.value);
-                    setSelectedSlot(null);
-                  }}
-                  disabled={submittingReschedule}
-                />
-              </label>
-            </div>
-
-            <div className="manageActions">
-              <Button
-                variant="ghost"
-                onClick={() => setMode("view")}
-                disabled={submittingReschedule}
-              >
-                Volver
-              </Button>
-
-              <Button
-                onClick={handleReschedule}
-                disabled={
-                  !selectedSlot ||
-                  !rescheduleStaffId ||
-                  submittingReschedule
-                }
-              >
-                {submittingReschedule
-                  ? "Reprogramando..."
-                  : "Confirmar reprogramación"}
-              </Button>
-            </div>
-
-            {loadingSlots ? (
-              <div className="manageEmpty">Cargando horarios disponibles...</div>
-            ) : slots.length === 0 ? (
-              <div className="manageEmpty">
-                No hay horarios disponibles para la combinación elegida de
-                profesional y fecha.
-              </div>
+          <div className="maRe nglReveal">
+            <div className="cap">Elegí el profesional</div>
+            {loadingStaff ? (
+              <NGLoader small msgs={["Trayendo el equipo"]} />
+            ) : staffOptions.length === 0 ? (
+              <p className="maEmpty">No hay profesionales disponibles para este servicio.</p>
             ) : (
-              <div className="manageSlots">
+              <div className="maOpts">
+                {staffOptions.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    disabled={submittingReschedule}
+                    className={`maOpt ${String(st.id) === String(rescheduleStaffId) ? "sel" : ""}`}
+                    onClick={() => {
+                      setRescheduleStaffId(String(st.id));
+                      setSelectedSlot(null);
+                    }}
+                  >
+                    {staffLabel(st)}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <label className="maF maDate">
+              <span>Nueva fecha</span>
+              <input
+                type="date"
+                value={rescheduleDate}
+                min={todayISO()}
+                onChange={(e) => {
+                  setRescheduleDate(e.target.value);
+                  setSelectedSlot(null);
+                }}
+                disabled={submittingReschedule}
+              />
+            </label>
+
+            <div className="cap">Horarios disponibles</div>
+            {loadingSlots ? (
+              <NGLoader small msgs={["Buscando horarios libres", "Revisando la agenda"]} />
+            ) : slots.length === 0 ? (
+              <p className="maEmpty">No hay horarios libres ese día con ese profesional. Probá otra fecha.</p>
+            ) : (
+              <div className="maSlots">
                 {slots.map((sl) => (
                   <button
                     key={sl.startAt}
                     type="button"
-                    className={`slot ${
-                      selectedSlot?.startAt === sl.startAt ? "active" : ""
-                    }`}
-                    onClick={() => {
-                      if (submittingReschedule) return;
-                      setSelectedSlot(sl);
-                    }}
+                    className={`maSlot ${selectedSlot?.startAt === sl.startAt ? "sel" : ""}`}
+                    onClick={() => !submittingReschedule && setSelectedSlot(sl)}
                     disabled={submittingReschedule}
                   >
                     {sl.label || formatTimeHHMM(sl.startAt)}
@@ -937,11 +728,20 @@ export default function ManageAppointment() {
                 ))}
               </div>
             )}
-          </>
+
+            {submittingReschedule ? (
+              <NGLoader small msgs={["Reprogramando tu turno"]} />
+            ) : (
+              <div className="maActions">
+                <button className="ngBtn" onClick={handleReschedule} disabled={!selectedSlot || !rescheduleStaffId}>Confirmar reprogramación</button>
+                <button className="ngBtn ghost" onClick={() => setMode("view")}>Volver</button>
+              </div>
+            )}
+          </div>
         ) : null}
       </div>
 
       <Modal />
-    </section>
+    </main>
   );
 }

@@ -1,39 +1,25 @@
 import "./HeroSection.css";
-import { NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export default function HeroSection({ business }) {
   const hero = business?.brand?.heroImageUrl || "/Hero.jpeg";
-  const logo = business?.brand?.logoUrl || "/LogoNG.png";
-  const businessName = business?.name || "Nico Galicia";
 
   return (
     <section className="hero" id="inicio">
-      <div
-        className="heroBg"
-        style={{ backgroundImage: `url(${hero})` }}
-      />
-      <div className="heroOverlay" />
-
-      <div className="heroInner">
-        <div className="heroText">
-          <h1>{businessName}</h1>
-
-          <p>
-            En nuestro local, cada detalle está pensado para que vivas una
-            experiencia de primer nivel. Confianza, estilo y pasión en cada
-            corte.
-          </p>
-
-          <div className="heroActions">
-            <NavLink className="heroBtn" to="/reservar">
-              Reservar turno
-            </NavLink>
-          </div>
-        </div>
-
-        <div className="heroLogoCard">
-          <img src={logo} alt={`Logo de ${businessName}`} />
-        </div>
+      <img className="heroImg" src={hero} alt="Local de Nico Galicia" fetchPriority="high" />
+      <div className="heroShade" />
+      <div className="heroTxt">
+        <div className="heroEy1">Nico Galicia</div>
+        <div className="heroEy2">Mens hair stylist · Las Higueras</div>
+        <h1 className="heroBig">
+          Tu estilo.
+          <br />
+          <i>Sin vueltas.</i>
+        </h1>
+        <div className="heroTag">Corte · Barba · Color</div>
+        <Link className="ngBtn heroCta" to="/reservar">
+          Reservar turno &nbsp;→
+        </Link>
       </div>
     </section>
   );

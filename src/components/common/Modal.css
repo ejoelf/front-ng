@@ -25,7 +25,7 @@
 
 .modalCard::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
+  border-radius: 2px;
 }
 
 .modalCard::-webkit-scrollbar-track {
@@ -55,7 +55,7 @@
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text);
-  border-radius: 10px;
+  border-radius: 2px;
   padding: 6px 10px;
   cursor: pointer;
 }

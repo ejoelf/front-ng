@@ -1,9 +1,9 @@
+import "./PublicPage.css";
 import "./Booking.css";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 
-import Button from "../../components/common/Button";
-import Input from "../../components/common/Input";
+import NGLoader from "../../components/common/NGLoader";
 import { useToast } from "../../components/common/Toast";
 import api from "../../services/http";
 import { toISODate } from "../../utils/date";
@@ -21,7 +21,7 @@ function capitalizeWords(value) {
   return safeTrim(value)
     .toLowerCase()
     .replace(/\s+/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+    .replace(/(^|[\s-])(\S)/g, (_m, sep, ch) => sep + ch.toUpperCase());
 }
 
 function isHalfHourSlot(startAtISO) {
@@ -30,8 +30,39 @@ function isHalfHourSlot(startAtISO) {
   return m === 0 || m === 30;
 }
 
+const ars = (n) => `$${Number(n || 0).toLocaleString("es-AR")}`;
+const WD = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const WDL = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+function nextDays(n) {
+  const out = [];
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  for (let i = 0; i < n; i++) {
+    out.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+function dateLabel(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, d, 12);
+  return `${WDL[dt.getDay()][0].toUpperCase()}${WDL[dt.getDay()].slice(1)} ${d}/${m}`;
+}
+
+// Las fotos del equipo ya quedaron guardadas al visitar la home: las reusamos
+// acá sin volver a descargarlas.
+function cachedPhotos() {
+  try {
+    const rows = JSON.parse(localStorage.getItem("ng_cache_staff") || "[]");
+    return Object.fromEntries(rows.filter((r) => r.photoUrl).map((r) => [r.id, r.photoUrl]));
+  } catch {
+    return {};
+  }
+}
+
 export default function Booking() {
-  const navigate = useNavigate();
   const { show } = useToast();
 
   const toast = {
@@ -44,6 +75,9 @@ export default function Booking() {
   const [services, setServices] = useState([]);
   const [allStaff, setAllStaff] = useState([]);
   const [loadingBase, setLoadingBase] = useState(true);
+  const [openDays, setOpenDays] = useState(null);
+  const [photos] = useState(cachedPhotos);
+  const days = useMemo(() => nextDays(21), []);
 
   const [serviceId, setServiceId] = useState("");
   const [staffId, setStaffId] = useState("");
@@ -82,10 +116,13 @@ export default function Booking() {
       try {
         setLoadingBase(true);
 
-        const [sv, st] = await Promise.all([
+        const [sv, st, biz] = await Promise.all([
           api.get("/public/services", { params: { images: 0 } }),
           api.get("/public/staff", { params: { images: 0 } }),
+          api.get("/public/business").catch(() => null),
         ]);
+        const od = biz?.data?.business?.schedule?.openDays;
+        if (alive && Array.isArray(od) && od.length) setOpenDays(od);
 
         if (!alive) return;
 
@@ -270,6 +307,7 @@ export default function Booking() {
         staff: selectedStaff?.name ?? "Staff",
         date: formatDateDMY(startAt),
         time: formatTimeHHMM(startAt),
+        code: appt?.confirmationCode || "",
       });
 
       setDone(true);
@@ -282,219 +320,194 @@ export default function Booking() {
     }
   }
 
+  const staffName = (s) => (s ? `${s.firstName ?? ""} ${s.lastName ?? ""}`.trim() || s.name : "");
+  const pickDate = (iso) => {
+    setDate(iso);
+    setSelectedSlot(null);
+    setSlotError(false);
+  };
+  // La etiqueta viene en hora del local (HH:MM): con eso se separa mañana/tarde
+  const hourOf = (s) => Number(String(s.label || "").slice(0, 2));
+  const morning = slots.filter((s) => hourOf(s) < 13);
+  const afternoon = slots.filter((s) => hourOf(s) >= 13);
+
   if (done) {
     return (
-      <section className="bookingPage">
-        <div className="bookingCard bookingDone">
-          <div className="bookingDoneIcon">✓</div>
-          <h2>¡Turno reservado!</h2>
-          <p>Gracias por confiar en nuestros servicios</p>
-
+      <main className="pPage">
+        <div className="bkDone nglReveal">
+          <div className="cap">Turno reservado</div>
+          <h1>¡Listo, te esperamos!</h1>
+          {doneInfo?.code ? (
+            <>
+              <p>Tu código de confirmación</p>
+              <div className="bkCode">{doneInfo.code}</div>
+            </>
+          ) : null}
           {doneInfo ? (
-            <div className="bookingDoneInfo">
-              <p>
-                <strong>Cliente:</strong> {doneInfo.name}
-              </p>
-              <p>
-                <strong>Servicio:</strong> {doneInfo.service}
-              </p>
-              <p>
-                <strong>Con:</strong> {doneInfo.staff}
-              </p>
-              <p>
-                <strong>Fecha:</strong> {doneInfo.date}
-              </p>
-              <p>
-                <strong>Hora:</strong> {doneInfo.time}
-              </p>
+            <div className="bkRows">
+              <div><span className="cap">Cliente</span><span>{doneInfo.name}</span></div>
+              <div><span className="cap">Servicio</span><span>{doneInfo.service}</span></div>
+              <div><span className="cap">Con</span><span>{doneInfo.staff}</span></div>
+              <div><span className="cap">Día y hora</span><span>{doneInfo.date} · {doneInfo.time}</span></div>
             </div>
           ) : null}
-
-          <div className="bookingActions">
-            <Button type="button" onClick={() => navigate("/")}>
-              Volver al inicio
-            </Button>
-
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                resetBooking();
-              }}
-            >
-              Reservar otro turno
-            </Button>
+          <p>Te mandamos los datos por email. Desde “Mi turno” podés reprogramar o cancelar.</p>
+          <div className="bkDoneActions">
+            <Link className="ngBtn" to="/turno">Ir a Mi turno</Link>
+            <button type="button" className="ngBtn ghost" onClick={resetBooking}>Reservar otro turno</button>
+            <Link className="ngBtn ghost" to="/">Volver al inicio</Link>
           </div>
         </div>
-      </section>
-    );
-  }
-
-  if (loadingBase) {
-    return (
-      <section className="bookingPage">
-        <div className="bookingCard">
-          <h2>Reservar turno</h2>
-          <p>Cargando datos...</p>
-
-          <div className="bookingActions">
-            <Button type="button" variant="ghost" onClick={() => navigate(-1)}>
-              Volver
-            </Button>
-          </div>
-
-          <p>Un toque, ya lo armamos</p>
-        </div>
-      </section>
+      </main>
     );
   }
 
   return (
-    <section className="bookingPage">
-      <div className="bookingCard">
-        <h2>Reservar turno</h2>
-        <p>Elegí servicio, con quién y un horario disponible.</p>
+    <main className="pPage">
+      <div className="pHead">
+        <h1>Reservar turno</h1>
+        <p>Elegí el servicio, con quién y el horario. Te llega la confirmación por email.</p>
+      </div>
 
-        <div className="bookingActions bookingActionsTop">
-          <Button type="button" variant="ghost" onClick={() => navigate(-1)}>
-            Volver
-          </Button>
-        </div>
-
-        <form className="bookingForm" onSubmit={onSubmit}>
-          <div className="bookingGrid">
-            <label>
-              <span>Servicio</span>
-              <select
-                value={serviceId}
-                onChange={(e) => {
-                  setServiceId(e.target.value);
-                  setSelectedSlot(null);
-                  setSlotError(false);
-                }}
-              >
+      {loadingBase ? (
+        <NGLoader cap="Reservar turno" msgs={["Preparando la agenda", "Trayendo servicios y equipo", "Ya casi está"]} />
+      ) : (
+        <form className="bk nglReveal" onSubmit={onSubmit}>
+          <div className="bkSteps">
+            <div className="bkStep">
+              <h3><span>01</span>Servicio</h3>
+              <div className="bkOpts">
                 {services.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              <span>Con quién</span>
-              <select
-                value={staffId}
-                onChange={(e) => {
-                  setStaffId(e.target.value);
-                  setSelectedSlot(null);
-                  setSlotError(false);
-                }}
-              >
-                {staff.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <Input
-              label="Fecha"
-              type="date"
-              value={date}
-              min={todayISO()}
-              onChange={(e) => {
-                setDate(e.target.value);
-                setSelectedSlot(null);
-                setSlotError(false);
-              }}
-            />
-          </div>
-
-          <div className={`bookingSlots ${slotError ? "isError" : ""}`}>
-            <h3>Horarios disponibles</h3>
-
-            {loadingSlots ? (
-              <p>Cargando horarios...</p>
-            ) : slots.length === 0 ? (
-              <p>No hay horarios disponibles para esa fecha/staff (o está cerrado).</p>
-            ) : (
-              <div className="bookingSlotsGrid">
-                {slots.map((sl) => (
                   <button
-                    key={sl.startAt}
                     type="button"
-                    className={`bookingSlotBtn ${
-                      selectedSlot?.startAt === sl.startAt ? "isSelected" : ""
-                    }`}
+                    key={s.id}
+                    className={`bkOpt ${s.id === serviceId ? "sel" : ""}`}
                     onClick={() => {
-                      setSelectedSlot(sl);
+                      setServiceId(s.id);
+                      setSelectedSlot(null);
                       setSlotError(false);
                     }}
                   >
-                    {sl.label}
+                    <span><b>{s.name}</b>{s.durationMin ? <small>{s.durationMin} min</small> : null}</span>
+                    <span className="bkPr">{ars(s.price)}</span>
                   </button>
                 ))}
               </div>
-            )}
-          </div>
+            </div>
 
-          <div className="bookingGrid">
-            <Input
-              label="Nombre"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              onBlur={() => setFirstName((prev) => capitalizeWords(prev))}
-            />
+            <div className="bkStep">
+              <h3><span>02</span>Con quién</h3>
+              <div className="bkOpts">
+                {staff.map((s) => (
+                  <button
+                    type="button"
+                    key={s.id}
+                    className={`bkOpt bkStaff ${s.id === staffId ? "sel" : ""}`}
+                    onClick={() => {
+                      setStaffId(s.id);
+                      setSelectedSlot(null);
+                      setSlotError(false);
+                    }}
+                  >
+                    {photos[s.id] ? <img src={photos[s.id]} alt="" /> : <i className="bkAv">{(s.firstName || s.name || "?")[0]}</i>}
+                    <span><b>{staffName(s)}</b>{Array.isArray(s.skills) && s.skills.length ? <small>{s.skills.join(" · ")}</small> : null}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <Input
-              label="Apellido"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              onBlur={() => setLastName((prev) => capitalizeWords(prev))}
-            />
+            <div className="bkStep">
+              <h3><span>03</span>Día</h3>
+              <div className="bkDays">
+                {days.map((d) => {
+                  const iso = toISODate(d);
+                  const closed = openDays ? !openDays.includes(d.getDay()) : false;
+                  return (
+                    <button
+                      type="button"
+                      key={iso}
+                      disabled={closed}
+                      className={`bkDay ${iso === date ? "sel" : ""}`}
+                      onClick={() => pickDate(iso)}
+                      title={closed ? "Cerrado" : undefined}
+                    >
+                      <small>{WD[d.getDay()]}</small>
+                      <b>{d.getDate()}</b>
+                    </button>
+                  );
+                })}
+              </div>
+              <label className="bkOther">
+                <span className="cap">Otra fecha</span>
+                <input type="date" value={date} min={todayISO()} onChange={(e) => pickDate(e.target.value)} />
+              </label>
+            </div>
 
-            <Input
-              label="WhatsApp / Teléfono"
-              value={clientPhone}
-              onChange={(e) => setClientPhone(e.target.value)}
-            />
-
-            <Input
-              label="Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-
-          <div className="bookingFieldFull">
-            <label>
-              <span>Observaciones (opcional)</span>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Ej: No muy corto..."
-              />
-            </label>
-          </div>
-
-          <div className="bookingActions">
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <span className="loader"></span>
-                  Reservando turno...
-                </>
+            <div className={`bkStep ${slotError ? "isError" : ""}`}>
+              <h3><span>04</span>Horario</h3>
+              {loadingSlots ? (
+                <NGLoader small msgs={["Buscando horarios libres", "Revisando la agenda"]} />
+              ) : slots.length === 0 ? (
+                <p className="bkEmpty">No hay horarios libres ese día con {staffName(selectedStaff) || "ese profesional"}. Probá otro día o con otra persona del equipo.</p>
               ) : (
-                "Confirmar"
+                <div className="nglReveal">
+                  {[["Mañana", morning], ["Tarde", afternoon]].map(([label, list]) =>
+                    list.length ? (
+                      <div key={label} className="bkSlotGroup">
+                        <div className="cap">{label}</div>
+                        <div className="bkSlots">
+                          {list.map((sl) => (
+                            <button
+                              key={sl.startAt}
+                              type="button"
+                              className={`bkSlot ${selectedSlot?.startAt === sl.startAt ? "sel" : ""}`}
+                              onClick={() => {
+                                setSelectedSlot(sl);
+                                setSlotError(false);
+                              }}
+                            >
+                              {sl.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null
+                  )}
+                </div>
               )}
-            </Button>
+            </div>
+
+            <div className="bkStep">
+              <h3><span>05</span>Tus datos</h3>
+              <div className="bkFields">
+                <label className="bkF"><span>Nombre</span><input value={firstName} onChange={(e) => setFirstName(e.target.value)} onBlur={() => setFirstName((p) => capitalizeWords(p))} placeholder="Juan" autoComplete="given-name" /></label>
+                <label className="bkF"><span>Apellido</span><input value={lastName} onChange={(e) => setLastName(e.target.value)} onBlur={() => setLastName((p) => capitalizeWords(p))} placeholder="Pérez" autoComplete="family-name" /></label>
+                <label className="bkF"><span>WhatsApp / Teléfono</span><input value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} placeholder="358 123 4567" inputMode="tel" autoComplete="tel" /></label>
+                <label className="bkF"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="juan@gmail.com" autoComplete="email" /></label>
+                <label className="bkF full"><span>Observaciones (opcional)</span><textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ej: no muy corto…" /></label>
+              </div>
+            </div>
           </div>
+
+          <aside className="bkSum">
+            <h4>Tu turno</h4>
+            <div className="bkRows">
+              <div><span className="cap">Servicio</span><span>{selectedService?.name || "—"}</span></div>
+              <div><span className="cap">Con</span><span>{staffName(selectedStaff) || "—"}</span></div>
+              <div><span className="cap">Día</span><span>{date ? dateLabel(date) : "—"}</span></div>
+              <div><span className="cap">Hora</span><span>{selectedSlot?.label || "Elegí un horario"}</span></div>
+              {selectedService?.durationMin ? <div><span className="cap">Duración</span><span>{selectedService.durationMin} min</span></div> : null}
+            </div>
+            <div className="bkTotal"><span className="cap">Total</span><b>{selectedService ? ars(selectedService.price) : "—"}</b></div>
+            {isSubmitting ? (
+              <NGLoader small msgs={["Reservando tu turno", "Confirmando el horario"]} />
+            ) : (
+              <button type="submit" className="ngBtn bkSubmit">Confirmar turno</button>
+            )}
+            <p>Se paga en el local. Después podés reprogramar o cancelar desde “Mi turno”.</p>
+          </aside>
         </form>
-        
-      </div>
-    </section>
+      )}
+    </main>
   );
 }

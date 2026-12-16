@@ -6,6 +6,7 @@ import Modal from "../../components/common/Modal.jsx";
 
 import api from "../../services/http"; // ✅ axios con token
 import { toast } from "../../utils/toast";
+import Select from "../../components/common/Select";
 
 function safeTrim(v) {
   return String(v ?? "").trim();
@@ -122,7 +123,7 @@ export default function RecurringBlocksTab({ onChanged = () => {} }) {
         reason: rs || "Bloqueo recurrente",
       });
 
-      toast.success("Bloqueo recurrente agregado ✅");
+      toast.success("Bloqueo recurrente agregado");
       bump();
       onChanged();
     } catch (err) {
@@ -140,7 +141,7 @@ export default function RecurringBlocksTab({ onChanged = () => {} }) {
 
     try {
       await api.delete(`/recurring-blocks/${deleteTarget.id}`);
-      toast.success("Bloqueo eliminado ✅");
+      toast.success("Bloqueo eliminado");
       setConfirmOpen(false);
       setDeleteTarget(null);
       bump();
@@ -165,25 +166,25 @@ export default function RecurringBlocksTab({ onChanged = () => {} }) {
         <div className="rbGrid">
           <label className="selectField">
             <div className="label">Día</div>
-            <select value={dayOfWeek} onChange={(e) => setDayOfWeek(Number(e.target.value))}>
+            <Select value={dayOfWeek} onChange={(e) => setDayOfWeek(Number(e.target.value))}>
               {DAYS_ORDER.map((d) => (
                 <option key={d} value={d}>
                   {dayLabel(d)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label className="selectField">
             <div className="label">Staff</div>
-            <select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
+            <Select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
               <option value="">Todos</option>
               {staff.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label className="selectField">

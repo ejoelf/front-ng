@@ -30,7 +30,7 @@
 
 .clientsStat {
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 2px;
   min-width: 120px;
 }
 
@@ -70,7 +70,7 @@
 .clientRow {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: 2px;
   cursor: pointer;
   text-align: left;
 
@@ -97,9 +97,9 @@
 .clientAvatar {
   width: 40px;
   height: 40px;
-  border-radius: 14px;
-  border: 1px solid rgba(110, 231, 255, 0.22);
-  background: rgba(110, 231, 255, 0.08);
+  border-radius: 2px;
+  border: 1px solid rgba(198,164,107,0.22);
+  background: rgba(198,164,107,0.08);
   color: var(--text);
 
   display: flex;
@@ -111,7 +111,7 @@
 .clientAvatar.big {
   width: 56px;
   height: 56px;
-  border-radius: 18px;
+  border-radius: 2px;
   font-size: 18px;
 }
 
@@ -148,7 +148,7 @@
 .clientTag {
   font-size: 12px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid rgba(255, 255, 255, 0.10);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text);
@@ -169,7 +169,7 @@
 
 .clientCardTop {
   padding: 14px;
-  border-radius: 18px;
+  border-radius: 2px;
 }
 
 .clientCardHead {
@@ -201,17 +201,17 @@
   align-items: center;
   justify-content: center;
   padding: 10px 14px;
-  border-radius: 14px;
+  border-radius: 2px;
   font-weight: 900;
   text-decoration: none;
 
-  border: 1px solid rgba(110, 231, 255, 0.20);
-  background: rgba(110, 231, 255, 0.08);
+  border: 1px solid rgba(198,164,107,0.20);
+  background: rgba(198,164,107,0.08);
   color: var(--text);
 }
 
 .clientQuickBtn:hover {
-  background: rgba(110, 231, 255, 0.12);
+  background: rgba(198,164,107,0.12);
 }
 
 .clientDangerBtn {
@@ -219,17 +219,17 @@
   align-items: center;
   justify-content: center;
   padding: 10px 14px;
-  border-radius: 14px;
+  border-radius: 2px;
   font-weight: 900;
   cursor: pointer;
 
-  border: 1px solid rgba(255, 107, 107, 0.30);
-  background: rgba(255, 107, 107, 0.08);
+  border: 1px solid rgba(196,98,79,0.30);
+  background: rgba(196,98,79,0.08);
   color: var(--text);
 }
 
 .clientDangerBtn:hover {
-  background: rgba(255, 107, 107, 0.12);
+  background: rgba(196,98,79,0.12);
 }
 
 /* =========================
@@ -248,7 +248,7 @@
 .selectField select {
   width: 100%;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text);
@@ -264,8 +264,8 @@
 .selectField input:focus,
 .selectField textarea:focus,
 .selectField select:focus {
-  border-color: rgba(110, 231, 255, 0.35);
-  box-shadow: 0 0 0 3px rgba(110, 231, 255, 0.12);
+  border-color: rgba(198,164,107,0.35);
+  box-shadow: 0 0 0 3px rgba(198,164,107,0.12);
 }
 
 .selectField input:disabled,
@@ -310,7 +310,7 @@
 
 .histItem {
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: 2px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text);
@@ -345,7 +345,7 @@
   font-size: 12px;
   font-weight: 900;
   padding: 7px 12px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid rgba(255, 255, 255, 0.10);
   background: rgba(255, 255, 255, 0.05);
   color: var(--text);

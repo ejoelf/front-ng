@@ -20,6 +20,7 @@ import {
 } from "../../utils/time";
 import { formatDateDMY } from "../../utils/format";
 import { toast } from "../../utils/toast";
+import Select from "../../components/common/Select";
 
 /* ===================== HELPERS (LOCAL SAFE) ===================== */
 
@@ -601,19 +602,19 @@ export default function Calendar() {
 
             <label className="calCtrl">
               <span>Staff</span>
-              <select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
+              <Select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
                 <option value="">Todos</option>
                 {staff.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             <label className="calCtrl">
               <span>Vista</span>
-              <select
+              <Select
                 value={viewStepMin}
                 onChange={(e) => setViewStepMin(Number(e.target.value))}
               >
@@ -622,7 +623,7 @@ export default function Calendar() {
                     Cada {m} min
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             <div className="calNewWrap">
@@ -1106,7 +1107,7 @@ function NewAppointmentModal({
     setEmail(c.email || "");
     setShowSuggest(false);
     setQ("");
-    toast.success("Cliente cargado desde historial ✅");
+    toast.success("Cliente cargado desde historial");
   }
 
   function validate() {
@@ -1158,7 +1159,7 @@ function NewAppointmentModal({
       });
 
       setEmailModalOpen(false);
-      toast.success("Turno creado ✅");
+      toast.success("Turno creado");
       onCreated();
     } catch (err) {
       toast.error(
@@ -1188,19 +1189,19 @@ function NewAppointmentModal({
         <div className="newApptGrid">
           <label className="selectField">
             <div className="label">Staff</div>
-            <select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
+            <Select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
               <option value="">Elegí…</option>
               {staffList.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label className="selectField">
             <div className="label">Servicio</div>
-            <select
+            <Select
               value={serviceId}
               onChange={(e) => setServiceId(e.target.value)}
             >
@@ -1209,7 +1210,7 @@ function NewAppointmentModal({
                   {s.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <Input
@@ -1221,14 +1222,14 @@ function NewAppointmentModal({
 
           <label className="selectField">
             <div className="label">Hora</div>
-            <select value={timeHM} onChange={(e) => setTimeHM(e.target.value)}>
+            <Select value={timeHM} onChange={(e) => setTimeHM(e.target.value)}>
               <option value="">Elegí…</option>
               {timeOptions.map((t) => (
                 <option key={t} value={t}>
                   {t}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <div className="newApptWide">
@@ -1749,7 +1750,7 @@ function AppointmentModal({
 
           <label className="calCtrl" style={{ marginTop: 10 }}>
             <span>Nuevo staff</span>
-            <select
+            <Select
               value={newStaffId}
               onChange={(e) => {
                 setNewStaffId(e.target.value);
@@ -1762,7 +1763,7 @@ function AppointmentModal({
                   {s.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label className="calCtrl" style={{ marginTop: 10 }}>
@@ -1819,7 +1820,7 @@ function AppointmentModal({
           <div className="payGrid">
             <label className="selectField">
               <div className="label">Método</div>
-              <select
+              <Select
                 value={method}
                 onChange={(e) => setMethod(e.target.value)}
                 disabled={paying}
@@ -1829,7 +1830,7 @@ function AppointmentModal({
                     {labelPaymentMethod(opt.code)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             <label className="selectField">

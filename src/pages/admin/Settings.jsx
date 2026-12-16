@@ -10,6 +10,7 @@ import WeeklyTemplateTab from "../../pages/admin/WeeklyTemplateTab.jsx";
 
 import { fileToDataUrl } from "../../utils/image";
 import api from "../../services/http";
+import Select from "../../components/common/Select";
 
 const MAX_SERVICES = 10;
 const MAX_STAFF = 10;
@@ -1668,14 +1669,14 @@ function BlockForm({ staff, onSubmit, onToast }) {
 
       <label className="selectField">
         <div className="label">Staff (opcional)</div>
-        <select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
+        <Select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
           <option value="">Todos</option>
           {staff.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <div className="twoCols">

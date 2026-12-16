@@ -28,7 +28,7 @@
 .cashCtrl input,
 .cashCtrl select {
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid var(--border);
   background: rgba(255,255,255,0.03);
   color: var(--text);
@@ -37,12 +37,12 @@
 
 .cashCtrl input:focus,
 .cashCtrl select:focus {
-  border-color: rgba(110,231,255,0.35);
-  box-shadow: 0 0 0 3px rgba(110,231,255,0.12);
+  border-color: rgba(198,164,107,0.35);
+  box-shadow: 0 0 0 3px rgba(198,164,107,0.12);
 }
 
 .cashCtrl select option {
-  background: #0b0c10;
+  background: var(--bg);
   color: var(--text);
 }
 
@@ -60,7 +60,7 @@
   align-items: center;
   gap: 8px;
   padding: 9px 12px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid rgba(255,255,255,0.14);
   background: rgba(255,255,255,0.04);
   color: var(--muted);
@@ -76,15 +76,15 @@
 }
 
 .cashFilter.active {
-  border-color: rgba(110,231,255,0.35);
-  background: rgba(110,231,255,0.10);
+  border-color: rgba(198,164,107,0.35);
+  background: rgba(198,164,107,0.10);
   color: var(--text);
 }
 
 .cashFilterCount {
   font-size: 12px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid rgba(255,255,255,0.12);
   background: rgba(0,0,0,0.18);
   color: var(--text);
@@ -102,7 +102,7 @@
 
 .cashFilters .cashCtrl select {
   min-height: 44px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid rgba(255,255,255,0.14);
   background: rgba(255,255,255,0.04);
   color: var(--text);
@@ -155,15 +155,15 @@
 .cashChip {
   font-size: 12px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid rgba(255,255,255,0.12);
   background: rgba(255,255,255,0.03);
   color: var(--muted);
   font-weight: 800;
 }
 .cashChip.ok {
-  border-color: rgba(110,231,255,0.35);
-  background: rgba(110,231,255,0.10);
+  border-color: rgba(198,164,107,0.35);
+  background: rgba(198,164,107,0.10);
   color: var(--text);
 }
 .cashChip.warn {
@@ -200,7 +200,7 @@
 .cashStatus {
   font-size: 12px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid var(--border);
   background: rgba(255,255,255,0.02);
   white-space: nowrap;
@@ -208,8 +208,8 @@
 }
 
 .cashStatus.paid {
-  border-color: rgba(110,231,255,0.35);
-  background: rgba(110,231,255,0.10);
+  border-color: rgba(198,164,107,0.35);
+  background: rgba(198,164,107,0.10);
   color: var(--text);
 }
 
@@ -224,8 +224,8 @@
 }
 
 .cashStatus.void {
-  border-color: rgba(255,107,107,0.28);
-  background: rgba(255,107,107,0.08);
+  border-color: rgba(196,98,79,0.28);
+  background: rgba(196,98,79,0.08);
   color: var(--text);
 }
 
@@ -244,7 +244,7 @@
 .cashRow select,
 .cashRow input {
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid var(--border);
   background: rgba(0,0,0,0.22);
   color: var(--text);
@@ -256,14 +256,14 @@
 }
 
 .cashRow select option {
-  background: #0b0c10;
+  background: var(--bg);
   color: #e8e8ea;
 }
 
 .cashRow select:focus,
 .cashRow input:focus {
-  border-color: rgba(110,231,255,0.35);
-  box-shadow: 0 0 0 3px rgba(110,231,255,0.12);
+  border-color: rgba(198,164,107,0.35);
+  box-shadow: 0 0 0 3px rgba(198,164,107,0.12);
 }
 
 .cashRow select:disabled,
@@ -282,7 +282,7 @@
 
 .cashBtn {
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid rgba(255,255,255,0.14);
   background: rgba(255,255,255,0.06);
   color: var(--text);
@@ -303,10 +303,10 @@
 }
 
 .cashBtn.primary {
-  border-color: rgba(110,231,255,0.35);
-  background: rgba(110,231,255,0.10);
+  border-color: rgba(198,164,107,0.35);
+  background: rgba(198,164,107,0.10);
 }
-.cashBtn.primary:hover { background: rgba(110,231,255,0.14); }
+.cashBtn.primary:hover { background: rgba(198,164,107,0.14); }
 
 .cashBtn.ghost {
   border-color: rgba(255,255,255,0.14);
@@ -316,10 +316,10 @@
 .cashBtn.ghost:hover { background: rgba(255,255,255,0.06); color: var(--text); }
 
 .cashBtn.danger {
-  border-color: rgba(255,107,107,0.28);
-  background: rgba(255,107,107,0.10);
+  border-color: rgba(196,98,79,0.28);
+  background: rgba(196,98,79,0.10);
 }
-.cashBtn.danger:hover { background: rgba(255,107,107,0.14); }
+.cashBtn.danger:hover { background: rgba(196,98,79,0.14); }
 
 @media (max-width: 900px) {
   .cashSummary { grid-template-columns: 1fr; }

@@ -34,7 +34,7 @@
 .calCtrl input,
 .calCtrl select {
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text);
@@ -44,12 +44,12 @@
 
 .calCtrl input:focus,
 .calCtrl select:focus {
-  border-color: rgba(110, 231, 255, 0.35);
-  box-shadow: 0 0 0 3px rgba(110, 231, 255, 0.12);
+  border-color: rgba(198,164,107,0.35);
+  box-shadow: 0 0 0 3px rgba(198,164,107,0.12);
 }
 
 .calCtrl select option {
-  background: #0b0c10;
+  background: var(--bg);
   color: var(--text);
 }
 
@@ -124,7 +124,7 @@
   position: relative;
   border-left: 1px solid var(--border);
   padding-left: 10px;
-  border-radius: 12px;
+  border-radius: 2px;
   overflow: hidden;
 }
 
@@ -159,8 +159,8 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: rgba(255, 70, 70, 0.85);
-  box-shadow: 0 0 14px rgba(255, 70, 70, 0.25);
+  background: rgba(196,98,79,0.85);
+  box-shadow: 0 0 14px rgba(196,98,79,0.25);
   pointer-events: none;
   z-index: 6;
 }
@@ -171,9 +171,9 @@
   top: -4px;
   width: 10px;
   height: 10px;
-  border-radius: 999px;
-  background: rgba(255, 70, 70, 0.95);
-  box-shadow: 0 0 12px rgba(255, 70, 70, 0.35);
+  border-radius: 2px;
+  background: rgba(196,98,79,0.95);
+  box-shadow: 0 0 12px rgba(196,98,79,0.35);
 }
 
 .calNowBubble {
@@ -181,11 +181,11 @@
   left: 22px;
   top: -14px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 12px;
   font-weight: 900;
-  background: rgba(255, 70, 70, 0.18);
-  border: 1px solid rgba(255, 70, 70, 0.35);
+  background: rgba(196,98,79,0.18);
+  border: 1px solid rgba(196,98,79,0.35);
   color: var(--text);
   backdrop-filter: blur(6px);
 }
@@ -213,12 +213,12 @@
   padding: 0;
   cursor: pointer;
   pointer-events: auto;
-  border-radius: 10px;
+  border-radius: 2px;
 }
 
 .calSlot.free:hover {
-  background: rgba(110, 231, 255, 0.06);
-  outline: 1px dashed rgba(110, 231, 255, 0.18);
+  background: rgba(198,164,107,0.06);
+  outline: 1px dashed rgba(198,164,107,0.18);
 }
 
 .calSlot.busy {
@@ -239,7 +239,7 @@
 
 .calLane {
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
+  border-radius: 2px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.02);
   min-width: 0;
@@ -286,9 +286,9 @@
 .calBlock {
   position: absolute;
   padding: 8px 10px;
-  border-radius: 14px;
-  border: 1px solid rgba(110, 231, 255, 0.25);
-  background: rgba(110, 231, 255, 0.1);
+  border-radius: 2px;
+  border: 1px solid rgba(198,164,107,0.25);
+  background: rgba(198,164,107,0.1);
   cursor: pointer;
   text-align: left;
   overflow: hidden;
@@ -303,7 +303,7 @@
 }
 
 .calBlock:hover {
-  background: rgba(110, 231, 255, 0.14);
+  background: rgba(198,164,107,0.14);
 }
 
 .calBlockLine {
@@ -330,8 +330,8 @@
 }
 
 .status-confirmed {
-  border-color: rgba(110, 231, 255, 0.35);
-  background: rgba(110, 231, 255, 0.12);
+  border-color: rgba(198,164,107,0.35);
+  background: rgba(198,164,107,0.12);
 }
 
 .status-rescheduled {
@@ -346,8 +346,8 @@
 }
 
 .status-no-show {
-  border-color: rgba(255, 107, 107, 0.38);
-  background: rgba(255, 107, 107, 0.14);
+  border-color: rgba(196,98,79,0.38);
+  background: rgba(196,98,79,0.14);
 }
 
 .status-completed {
@@ -359,7 +359,7 @@
   color: var(--muted);
   padding: 12px;
   border: 1px dashed var(--border);
-  border-radius: 12px;
+  border-radius: 2px;
   margin: 10px;
 }
 
@@ -374,7 +374,7 @@
   max-width: calc(100vw - 20px);
   background: rgba(10, 12, 16, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
+  border-radius: 2px;
   padding: 10px 12px;
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(10px);
@@ -425,15 +425,15 @@
   display: grid;
   place-items: center;
   background: rgba(5, 8, 12, 0.48);
-  border-radius: 18px;
+  border-radius: 2px;
   backdrop-filter: blur(2px);
 }
 
 .apptLoadingBox {
   min-width: 220px;
   padding: 18px 20px;
-  border-radius: 16px;
-  border: 1px solid rgba(110, 231, 255, 0.18);
+  border-radius: 2px;
+  border: 1px solid rgba(198,164,107,0.18);
   background: rgba(10, 12, 16, 0.92);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
   display: grid;
@@ -444,9 +444,9 @@
 .apptLoadingSpinner {
   width: 28px;
   height: 28px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 3px solid rgba(255, 255, 255, 0.14);
-  border-top-color: rgba(110, 231, 255, 0.95);
+  border-top-color: rgba(198,164,107,0.95);
   animation: apptSpin 0.85s linear infinite;
 }
 
@@ -525,7 +525,7 @@
 .selectField textarea {
   width: 100%;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text);
@@ -536,8 +536,8 @@
 .selectField input:focus,
 .selectField select:focus,
 .selectField textarea:focus {
-  border-color: rgba(110, 231, 255, 0.35);
-  box-shadow: 0 0 0 3px rgba(110, 231, 255, 0.12);
+  border-color: rgba(198,164,107,0.35);
+  box-shadow: 0 0 0 3px rgba(198,164,107,0.12);
 }
 
 .selectField textarea {
@@ -563,7 +563,7 @@
 
 .slotBtn {
   padding: 10px 10px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text);
@@ -576,8 +576,8 @@
 }
 
 .slotBtn.active {
-  border-color: rgba(110, 231, 255, 0.35);
-  background: rgba(110, 231, 255, 0.12);
+  border-color: rgba(198,164,107,0.35);
+  background: rgba(198,164,107,0.12);
 }
 
 .slotBtn:disabled {
@@ -588,7 +588,7 @@
 .slotEmpty {
   color: var(--muted);
   border: 1px dashed rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
+  border-radius: 2px;
   padding: 12px;
 }
 
@@ -634,7 +634,7 @@
 .newApptSuggestInput {
   width: 100%;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.03);
   color: var(--text);
@@ -642,8 +642,8 @@
 }
 
 .newApptSuggestInput:focus {
-  border-color: rgba(110, 231, 255, 0.35);
-  box-shadow: 0 0 0 3px rgba(110, 231, 255, 0.12);
+  border-color: rgba(198,164,107,0.35);
+  box-shadow: 0 0 0 3px rgba(198,164,107,0.12);
 }
 
 .newApptSuggestList {
@@ -652,7 +652,7 @@
   right: 0;
   top: calc(100% + 8px);
   z-index: 20;
-  border-radius: 14px;
+  border-radius: 2px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(10, 12, 16, 0.96);
@@ -671,7 +671,7 @@
 }
 
 .newApptSuggestItem:hover {
-  background: rgba(110, 231, 255, 0.08);
+  background: rgba(198,164,107,0.08);
 }
 
 .sugName {
@@ -711,7 +711,7 @@
 
 .selectField select option,
 .selectField select optgroup {
-  background: #0b0c10;
+  background: var(--bg);
   color: var(--text);
 }
 

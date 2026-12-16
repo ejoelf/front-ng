@@ -24,7 +24,7 @@
 
 .dashCtrl input {
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid var(--border);
   background: rgba(255,255,255,0.03);
   color: var(--text);
@@ -40,7 +40,7 @@
 
 .dashKpi {
   padding: 14px;
-  border-radius: 16px;
+  border-radius: 2px;
 }
 
 .dashKpiLabel {
@@ -74,7 +74,7 @@
 
 .dashPanel {
   padding: 14px;
-  border-radius: 16px;
+  border-radius: 2px;
   overflow: hidden;
 }
 
@@ -103,7 +103,7 @@
 .dashPill {
   font-size: 12px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid rgba(255,255,255,0.14);
   background: rgba(255,255,255,0.05);
   color: var(--muted);
@@ -122,7 +122,7 @@
   gap: 12px;
   border: 1px solid rgba(255,255,255,0.10);
   background: rgba(255,255,255,0.03);
-  border-radius: 14px;
+  border-radius: 2px;
   padding: 10px 12px;
 }
 
@@ -143,7 +143,7 @@
 .dashBadge {
   font-size: 12px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid rgba(255,255,255,0.14);
   background: rgba(255,255,255,0.06);
   color: var(--muted);
@@ -154,14 +154,14 @@
 
 /* Status colors */
 .dashBadge.status-confirmed {
-  border-color: rgba(110,231,255,0.35);
-  background: rgba(110,231,255,0.10);
+  border-color: rgba(198,164,107,0.35);
+  background: rgba(198,164,107,0.10);
   color: var(--text);
 }
 
 .dashBadge.status-completed {
-  border-color: rgba(110,231,255,0.55);
-  background: rgba(110,231,255,0.18);
+  border-color: rgba(198,164,107,0.55);
+  background: rgba(198,164,107,0.18);
   color: var(--text);
 }
 
@@ -171,8 +171,8 @@
 }
 
 .dashBadge.status-no-show {
-  border-color: rgba(255,107,107,0.38);
-  background: rgba(255,107,107,0.12);
+  border-color: rgba(196,98,79,0.38);
+  background: rgba(196,98,79,0.12);
   color: var(--text);
 }
 
@@ -184,8 +184,8 @@
 
 /* Caja status */
 .dashBadge.cash-paid {
-  border-color: rgba(110,231,255,0.50);
-  background: rgba(110,231,255,0.16);
+  border-color: rgba(198,164,107,0.50);
+  background: rgba(198,164,107,0.16);
   color: var(--text);
 }
 
@@ -195,8 +195,8 @@
 }
 
 .dashBadge.cash-void {
-  border-color: rgba(255,107,107,0.38);
-  background: rgba(255,107,107,0.10);
+  border-color: rgba(196,98,79,0.38);
+  background: rgba(196,98,79,0.10);
   color: var(--text);
 }
 
@@ -214,7 +214,7 @@
   border: 1px solid rgba(255,255,255,0.10);
   background: rgba(255,255,255,0.03);
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 2px;
 }
 
 .dashStatLabel {
@@ -251,7 +251,7 @@
   gap: 10px;
   font-size: 13px;
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid rgba(255,255,255,0.10);
   background: rgba(255,255,255,0.03);
 }
@@ -259,7 +259,7 @@
 .dashRankPill {
   font-size: 12px;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid rgba(255,255,255,0.14);
   background: rgba(255,255,255,0.05);
   color: var(--muted);
@@ -269,7 +269,7 @@
 .dashEmpty {
   color: var(--muted);
   border: 1px dashed rgba(255,255,255,0.18);
-  border-radius: 16px;
+  border-radius: 2px;
   padding: 16px;
   text-align: center;
 }
@@ -277,7 +277,7 @@
 .dashTableWrap {
   width: 100%;
   overflow-x: auto;
-  border-radius: 14px;
+  border-radius: 2px;
 }
 
 .dashTable {

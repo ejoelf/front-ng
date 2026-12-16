@@ -1,0 +1,10 @@
+/* Base común de las páginas internas públicas (reservar, mi turno, privacidad) */
+.pPage{padding:140px 40px 100px;max-width:1240px;margin:0 auto;width:100%}
+.pHead{margin-bottom:46px}
+.pHead h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5vw,70px);letter-spacing:-1px;margin:0;line-height:1.05}
+.pHead p{color:var(--muted);margin:14px 0 0;max-width:560px;font-size:16px}
+.pText{max-width:820px}
+.pText h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:36px 0 10px;padding-top:24px;border-top:1px solid var(--border)}
+.pText p{color:var(--muted);font-size:16px;margin:0}
+.pText a{color:var(--primary)}
+@media(max-width:900px){.pPage{padding:110px 22px 80px}}

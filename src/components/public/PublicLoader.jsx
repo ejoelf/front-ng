@@ -1,13 +1,6 @@
-import "./PublicLoader.css";
+import NGLoader from "../common/NGLoader";
 
-export default function PublicLoader({ title = "Cargando…", subtitle = "" }) {
-  return (
-    <div className="pubLoader" role="status" aria-live="polite">
-      <div className="pubSpinner" aria-hidden="true" />
-      <div className="pubLoaderText">
-        <div className="pubLoaderTitle">{title}</div>
-        {subtitle ? <div className="pubLoaderSub">{subtitle}</div> : null}
-      </div>
-    </div>
-  );
+// Compatibilidad: las pantallas que usaban PublicLoader ahora muestran el loader de la marca.
+export default function PublicLoader({ title, msgs, small }) {
+  return <NGLoader msgs={msgs || (title ? [String(title).replace(/…$/, "")] : undefined)} small={small} />;
 }

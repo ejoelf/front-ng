@@ -7,6 +7,7 @@ import "./WeeklyTemplateTab.css";
 
 import api from "../../services/http"; // ✅ axios con token
 import { toast } from "../../utils/toast";
+import Select from "../../components/common/Select";
 
 function pad2(n) {
   return String(n).padStart(2, "0");
@@ -253,14 +254,14 @@ export default function WeeklyTemplateTab({ onChanged = () => {} }) {
 
           <label className="selectField wide">
             <div className="label">Staff (opcional)</div>
-            <select value={staffId} onChange={(e) => setStaffId(e.target.value)} disabled={loading}>
+            <Select value={staffId} onChange={(e) => setStaffId(e.target.value)} disabled={loading}>
               <option value="">Todos</option>
               {staff.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <div className="chips wide">

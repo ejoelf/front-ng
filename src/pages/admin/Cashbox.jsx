@@ -8,6 +8,7 @@ import { formatDateDMY } from "../../utils/format";
 import { downloadPDF, addTitle, addTable } from "../../utils/pdf";
 import { PAYMENT_OPTIONS } from "../../utils/paymentMethods";
 import { labelPaymentMethod } from "../../utils/labels";
+import Select from "../../components/common/Select";
 
 function pad2(n) {
   return String(n).padStart(2, "0");
@@ -424,7 +425,7 @@ export default function Cashbox() {
             onClick={exportPDF}
             disabled={loading}
           >
-            ⬇️ Descargar PDF
+            Descargar PDF
           </button>
         </div>
       </div>
@@ -472,7 +473,7 @@ export default function Cashbox() {
 
         <label className="cashCtrl" style={{ minWidth: 220 }}>
           <span>Personal</span>
-          <select
+          <Select
             value={staffFilter}
             onChange={(e) => setStaffFilter(e.target.value)}
           >
@@ -482,7 +483,7 @@ export default function Cashbox() {
                 {name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
 
@@ -543,7 +544,7 @@ export default function Cashbox() {
           <div className="payGrid">
             <label className="selectField">
               <div className="label">Motivo</div>
-              <select
+              <Select
                 value={newType === "service" ? `service:${newServiceId}` : "other"}
                 onChange={(e) => {
                   const v = e.target.value;
@@ -562,12 +563,12 @@ export default function Cashbox() {
                   </option>
                 ))}
                 <option value="other">Otro</option>
-              </select>
+              </Select>
             </label>
 
             <label className="selectField">
               <div className="label">Método</div>
-              <select
+              <Select
                 value={newMethod}
                 onChange={(e) => setNewMethod(e.target.value)}
               >
@@ -576,7 +577,7 @@ export default function Cashbox() {
                     {labelPaymentMethod(opt.code)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             <label className="selectField">
@@ -799,7 +800,7 @@ function IncomeRow({ income, dateFallback, onChanged, onToast, onConfirm }) {
 
         <div className="cashCol">
           <div className="cashLabel">Método</div>
-          <select
+          <Select
             value={method}
             onChange={(e) => setMethod(e.target.value)}
             disabled={isPaid || isVoid || isUnpaid}
@@ -809,7 +810,7 @@ function IncomeRow({ income, dateFallback, onChanged, onToast, onConfirm }) {
                 {labelPaymentMethod(opt.code)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="cashCol">
@@ -833,7 +834,7 @@ function IncomeRow({ income, dateFallback, onChanged, onToast, onConfirm }) {
               onClick={handlePay}
               disabled={isPaid || isVoid || isUnpaid}
             >
-              {isVoid ? "Anulado" : isPaid ? "Cobrado ✅" : "Cobrar"}
+              {isVoid ? "Anulado" : isPaid ? "Cobrado" : "Cobrar"}
             </button>
 
             {income.paidStatus === "pending" ? (
