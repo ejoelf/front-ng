@@ -19,14 +19,14 @@ export const waUrl = (text) =>
 export const GOOGLE_REVIEW_URL = `https://search.google.com/local/writereview?placeid=${SITE.googlePlaceId}`;
 export const GOOGLE_MAPS_URL = `https://www.google.com/maps/place/?q=place_id:${SITE.googlePlaceId}`;
 
-// Reseñas de Google. Pegar acá el texto original y el nombre del autor
-// tal como aparecen en el perfil (pendiente de cargar los originales).
+// Reseñas de Google (textos originales, copiados del perfil de Maps el 16/12/2026).
+// Se muestra el nombre y la inicial del apellido.
 export const REVIEWS = {
   rating: 5,
   count: 11,
   items: [
-    { text: "¡Excelente atención! Los chicos son muy copados. ¡Súper recomendable!", author: "Cliente" },
-    { text: "Más que un peluquero, un amigo. Excelente atención, amable y profesional.", author: "Cliente" },
-    { text: "Peluquería de calidad, buen precio.", author: "Cliente" },
+    { text: "Excelente atención! Toda la onda los chicos! Super recomendable", author: "Gregory P." },
+    { text: "Mas que un peluquero, un amigo. Excelente atención, buena onda y profesionalismo", author: "Francisco S." },
+    { text: "Mucho lvl de peluquería, buen precio", author: "Ivo H." },
   ],
 };
