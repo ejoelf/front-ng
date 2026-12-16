@@ -1,5 +1,7 @@
 import "./Home.css";
 import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { buildThumbs } from "../../utils/thumbs";
 
 import { usePublicData } from "../../hooks/usePublicData";
 import NGLoader from "../../components/common/NGLoader";
@@ -39,6 +41,11 @@ export default function Home() {
   const business = usePublicData("business", "/public/business", pickBusiness, { retryIfEmpty: false });
   const services = usePublicData("services", "/public/services", pickServices);
   const staff = usePublicData("staff", "/public/staff", pickStaff);
+
+  // Deja listas las miniaturas del equipo para la página de reserva.
+  useEffect(() => {
+    if (staff.data?.length) buildThumbs(staff.data);
+  }, [staff.data]);
 
   return (
     <div className="home">

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import NGLoader from "../../components/common/NGLoader";
+import { buildThumbs, readThumbs } from "../../utils/thumbs";
 import { useToast } from "../../components/common/Toast";
 import api from "../../services/http";
 import { toISODate } from "../../utils/date";
@@ -51,17 +52,6 @@ function dateLabel(iso) {
   return `${WDL[dt.getDay()][0].toUpperCase()}${WDL[dt.getDay()].slice(1)} ${d}/${m}`;
 }
 
-// Las fotos del equipo ya quedaron guardadas al visitar la home: las reusamos
-// acá sin volver a descargarlas.
-function cachedPhotos() {
-  try {
-    const rows = JSON.parse(localStorage.getItem("ng_cache_staff") || "[]");
-    return Object.fromEntries(rows.filter((r) => r.photoUrl).map((r) => [r.id, r.photoUrl]));
-  } catch {
-    return {};
-  }
-}
-
 export default function Booking() {
   const { show } = useToast();
 
@@ -76,7 +66,7 @@ export default function Booking() {
   const [allStaff, setAllStaff] = useState([]);
   const [loadingBase, setLoadingBase] = useState(true);
   const [openDays, setOpenDays] = useState(null);
-  const [photos] = useState(cachedPhotos);
+  const [photos, setPhotos] = useState(readThumbs);
   const days = useMemo(() => nextDays(21), []);
 
   const [serviceId, setServiceId] = useState("");
@@ -146,6 +136,23 @@ export default function Booking() {
       alive = false;
     };
   }, []);
+
+  // Fotos del equipo: si falta alguna miniatura, se traen por detrás
+  // cuando la página ya está lista (no demora la reserva).
+  useEffect(() => {
+    if (loadingBase || !allStaff.length) return;
+    if (allStaff.every((st) => photos[st.id])) return;
+    let alive = true;
+    api
+      .get("/public/staff")
+      .then((res) => buildThumbs(res?.data?.staff))
+      .then((t) => alive && setPhotos(t))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadingBase, allStaff]);
 
   const staff = useMemo(() => {
     const s = services.find((x) => x.id === serviceId);
